@@ -1,0 +1,14 @@
+{
+  "name": "dune",
+  "owner": {
+    "name": "tommy"
+  },
+  "plugins": [
+    {
+      "name": "dune",
+      "source": "./",
+      "description": "A ticket goes in, a merge request ready to merge comes out, a person merges.",
+      "version": "0.8.0"
+    }
+  ]
+}

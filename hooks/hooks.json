@@ -1,0 +1,16 @@
+{
+  "description": "dune's hook for Claude Code: every session gets dune's working rules, and where dune has run, where its CLI is.",
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/session.mjs\"",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  }
+}

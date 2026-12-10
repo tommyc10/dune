@@ -1,0 +1,8 @@
+{
+  "name": "dune",
+  "version": "0.8.0",
+  "description": "A prompt-driven lead and its crew: a ticket goes in, a merge request ready to merge comes out, a person merges. The CLI only makes the run folder, branch and port, keeps the log, and cleans up.",
+  "author": { "name": "tommy" },
+  "license": "MIT",
+  "keywords": ["agent", "lead", "worktrees", "subagents", "review", "merge-request"]
+}

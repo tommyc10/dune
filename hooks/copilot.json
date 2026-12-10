@@ -1,0 +1,16 @@
+{
+  "description": "dune's hook for GitHub Copilot (VS Code agent mode and the Copilot CLI): every session gets dune's working rules, and where dune has run, where its CLI is.",
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"${PLUGIN_ROOT}/hooks/session.mjs\" copilot",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  }
+}

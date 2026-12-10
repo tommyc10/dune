@@ -1,0 +1,22 @@
+---
+name: deslop
+description: "Strip the slop from a diff before review: comments that restate code, defensive code for things that can't happen, dodged types, dead code and needless layers. Behaviour stays the same. Use for /dune:deslop, \"deslop this\", or as step 6 of a dune run."
+---
+
+# Dune deslop
+
+Read the whole diff: `git diff <base>...HEAD`, or the run's diff. Look for each of these in lines the diff adds. Leave code the diff didn't touch alone.
+
+- **Comments that restate the code.** Keep only comments that say why, or warn about something the code can't show.
+- **Defence against the impossible.** try/catch around code that can't throw, null checks on values that can't be null, fallbacks nobody reaches. Keep checks at real boundaries: user input, the network, files.
+- **Dodged types.** `any`, casts and `!` that silence the type checker instead of fixing the type.
+- **Nesting** that an early return removes.
+- **Dead code.** Unused variables, imports, parameters, options and branches. Commented-out code.
+- **Needless layers.** A wrapper, helper, interface or config option with one caller and no reason to exist. Inline it.
+- **Copies.** Logic the codebase already has. Reuse the existing one.
+- **Leftovers.** Debug prints, TODOs from this change, stray files, unrelated reformatting.
+- **Names** with filler (`data`, `info`, `helper`, `manager`, `handleThing2`) when a plain name says what it is.
+
+Fix them: small ones yourself, a larger batch through the pilot with this list as its prompt. Behaviour must not change, so run the same checks before and after and compare.
+
+Report how many lines the diff lost, and one line per kind of slop you removed.
