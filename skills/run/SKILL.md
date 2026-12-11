@@ -22,7 +22,7 @@ Dune is prompt-driven. This skill, its playbooks and the skills it names tell yo
 - Drafting tickets → **tickets**, as a helper's job.
 - A vague or weak request → **sharpen** it first, silently, unless the user asked to see it.
 - Code you haven't read, before changing it → **how**. Code that looks pointless, before removing it → **why**.
-- No verification guide for this repository, or a verifier found it wrong → **verify-setup**.
+- No verification skill in this repository, or a verifier found it wrong → **verify-setup**.
 - The user asks to understand something → **teach**. The user doesn't follow your last reply → **bro**.
 - A run or a batch ends → **learn**.
 
@@ -109,7 +109,7 @@ Log each step as you reach it: `dune log <id> <state> [detail]`. The last row of
 5. **Read and check.** Read the diff yourself (`git diff <base>...HEAD`). Run lint, typecheck, tests, build, and the app on the run's port. Say what you ran and what it printed. "It compiles" and "inconclusive" are not done. `dune log <id> checking`.
 6. **Deslop.** Run the [deslop](../deslop/SKILL.md) skill on the diff before any verdict. Fix what it finds, then check again.
 7. **Verify.** Run the [verify](../verify/SKILL.md) skill on the commit. It sizes the checking: your own gates for a small change, one verifier for a standard one, a verifier and a bounty hunt for a risky one, a swarm only when asked. `dune log <id> proving`, then the verdict: `dune log <id> proved <sha> PASS`, or `CHANGES` with the findings sent back as **fix**. Judge each finding yourself by running what would show it. Fix what you can show; put the rest worth a person's eye on the merge request. At most two rounds of findings per run: the first, and one on the fix.
-8. **Keep the guide honest.** When the repository has no verification guide (`dune doctor` says so), or a verifier reported a step in it that no longer works, run [verify-setup](../verify-setup/SKILL.md) after the verdict: create or refresh. Every later verifier reads it.
+8. **Keep the verification skill honest.** When the repository has none (`dune doctor` says so), or a verifier reported a step in it that no longer works, run [verify-setup](../verify-setup/SKILL.md) after the verdict: create or refresh. It's committed in the repository, so ship it on this run's merge request when it's small, or on its own. Every later verifier reads it.
 9. **Ship.** Outward: ask first unless the user said punch it.
    1. Commit what's left. `git fetch`, then rebase onto the base. With `--on`, merge the base in instead, because a branch someone else made never gets rewritten.
    2. Check again: the same gates as step 5, on the rebased tree.

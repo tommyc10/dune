@@ -4,7 +4,8 @@
 
 Skills that help agents prove work and help people understand code.
 
-- **`/dune:verify-setup`.** Writes the repository's verification guide (launch, doctor, drive, proof, cleanup, and a feature map), proves it by following it once, and refreshes it when the app drifts. Verifiers follow it. `/dune:setup` offers it, `dune doctor` says when a repository has none, and `dune where` prints where it lives.
+- **`/dune:verify-setup`.** Writes the repository's verification skill, a project skill committed in the repo (`.github/skills/verify-<app>/` or `.claude/skills/…`) that any Copilot or Claude chat finds: launch, doctor, drive, proof and cleanup, executable helper scripts, and a feature map. It proves the skill by following it once and lists steps a stand-in environment did for it. Refresh mode reads each feature's source, looks for new features in recent commits, and drives every feature live. Comes with a worked example. `/dune:setup` offers it, `dune doctor` says when a repository has none, and `dune where` prints it.
+- Drafted tickets without a tracker now go to the dune folder's `tickets/`, which an in-repo `.dune/` keeps out of git.
 - **`/dune:how`** and **`/dune:why`.** How a part of the code works, from the code; why it's that way, from commits, merge requests and tickets.
 - **`/dune:teach`.** Explains code or a change in plain words at your pace, using how and why.
 - **`/dune:bro`.** Says the last reply again, simply.
