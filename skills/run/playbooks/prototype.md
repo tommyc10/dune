@@ -1,6 +1,6 @@
-# Proof of concept
+# Prototype
 
-A proof of concept answers one question by working: can this be done, and roughly how. Speed beats polish, but every shortcut gets written down, so whoever takes it to production knows what's real.
+A prototype, or proof of concept, answers one question by working: can this be done, and roughly how. Speed beats polish, but every shortcut gets written down, so whoever takes it to production knows what's real.
 
 1. Write the question it answers and what "it works" looks like: a demo someone can run, with an input and the output they should see.
 2. `dune start --worktree - <<'EOF'` with a ticket titled `PoC: <question>`. In a new folder with no repo yet, `git init` one first.
@@ -22,7 +22,7 @@ A proof of concept answers one question by working: can this be done, and roughl
    - <what you learned that answers the question, with evidence>
    ```
 
-4. Build in small steps, through a build helper or yourself. After each step, run it, and add to the journal every shortcut taken and every decision made, with what production will need. A shortcut not in the journal is a bug in the proof of concept.
+4. Build in small steps, through an agent or yourself. After each step, run it, and add to the journal every shortcut taken and every decision made, with what production will need. A shortcut not in the journal is a bug in the proof of concept.
 5. Done when the demo runs end to end. Run it from a clean start the way `## Run it` says, and quote what it printed.
 6. Report the answer to the question, the demo command, and the journal's path. `dune log <id> done`. Offer to turn the journal's "production needs" into tickets: that's the [intake](intake.md) route, with the journal as the source.
 

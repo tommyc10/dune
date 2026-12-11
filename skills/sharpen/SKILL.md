@@ -12,4 +12,4 @@ Answer these four briefly, citing the code or files you looked at:
 3. What methods and tools would they use? The test runner, the browser, the profiler, the logs.
 4. What would show the result is right, other than someone saying so? A command that fails now and passes after, a page that renders, a number that moves.
 
-Then rewrite the request to ask for exactly that. Show the four answers, one line each, then the rewrite. When the work should end in a merge request, write the rewrite as a ticket in [threepio's format](../../agents/threepio.md), with answer 4 as the acceptance criteria, and offer to run it with `/dune:run`.
+Then rewrite the request to ask for exactly that. Show the four answers, one line each, then the rewrite. When the work should end in a merge request, write the rewrite as a ticket in the [tickets](../tickets/SKILL.md) format, with answer 4 as the acceptance criteria, and offer to run it with `/dune:run`.
