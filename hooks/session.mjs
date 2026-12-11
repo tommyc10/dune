@@ -40,7 +40,7 @@ try {
   if (copilot) {
     process.env.DUNE_HOST ??= 'copilot';
     const { agentName } = await import('../lib/models.mjs');
-    agentName('pilot');
+    agentName('build');
   }
   const here = (await inUse(event.cwd ?? process.cwd()))
     ? `\n\nDune runs here (a ticket in, a merge request ready to merge out). Its CLI is \`node "${BIN}"\`; the run skill says how to use it.`

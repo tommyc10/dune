@@ -22,7 +22,7 @@ log, and cleans up. The skills do the rest, and the lead's own tools talk to sit
   dune config                    this repo's config, with defaults filled in
   dune where                     this repo's dune folder
   dune init --in-repo            move this repo's dune folder into .dune/ to share with the team
-  dune models [--preset=lean|balanced|max] [agent=model ...]
+  dune models [--preset=lean|balanced|max] [slot=model ...] [--from=<text>|-]
                                  the model for each agent on this host
   dune doctor                    check this machine and repo
   dune permissions [--write]     grant what dune needs so it does not prompt`;
@@ -71,7 +71,7 @@ function statusEverywhere() {
 }
 
 function main(argv) {
-  const VALUED = ['--on', '--preset'];
+  const VALUED = ['--on', '--preset', '--from'];
   const flag = (name) => {
     const eq = argv.find((a) => a.startsWith(`${name}=`));
     if (eq) return eq.slice(name.length + 1);
@@ -81,7 +81,8 @@ function main(argv) {
   const [cmd, id] = args;
   if (!cmd || cmd === 'help') return console.log(USAGE);
   if (cmd === 'models') {
-    if (args.length > 1 || flag('--preset')) setModels({ presetName: flag('--preset'), pairs: args.slice(1) });
+    const from = flag('--from') === '-' ? stdin() : flag('--from');
+    if (args.length > 1 || flag('--preset') || from !== null) setModels({ presetName: flag('--preset'), pairs: args.slice(1), from });
     return console.log(modelsReport());
   }
   if (cmd === 'permissions') return console.log(permissionsReport({ write: argv.includes('--write') }));

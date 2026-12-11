@@ -4,7 +4,7 @@ A run should survive the end of a session. Everything needed to pick it up lives
 
 ## Pause
 
-When owners carry the runs, tell each to hand back. Each writes its own `pickup.md`.
+When build helpers carry the runs, tell each to hand back. Each writes its own `pickup.md`.
 
 1. Commit work in progress on the run's branch with a `wip:` message, so nothing lives only in the working tree.
 2. Write `runs/<id>/pickup.md`: the goal, which step of the run you're on, what's done and proven (with the output), what's next, open questions, and any agents still running.

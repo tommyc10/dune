@@ -53,7 +53,7 @@ copilot plugin marketplace add <path to this folder or its git url>
 copilot plugin install dune@dune
 ```
 
-on copilot, `dune models` writes dune's agents to `~/.copilot/agents/dune-<agent>.agent.md`, with their models in `~/.copilot/settings.json`. it reads the model list from vs code, or from the copilot cli when vs code isn't there. keep the session's model off auto: with auto, every agent runs on the session's model.
+on copilot, `dune models` writes dune's agents to `~/.copilot/agents/dune-<agent>.agent.md`, with their models in `~/.copilot/settings.json`. it reads the plan's model list from vs code. where vs code isn't on the machine (the copilot cli, a remote), setup asks copilot for the list and saves it with `dune models --from`. an agent file pins its model (`model-policy: required`) only when the plan's list has it. keep the session's model off auto: with auto, every agent runs on the session's model.
 
 copilot only? delete `.claude-plugin/` and `hooks/hooks.json`. copilot reads `plugin.json`, `.github/plugin/` and `hooks/copilot.json`, so nothing else changes.
 
@@ -67,18 +67,19 @@ needs node 20+ and git on the path. on copilot, node 22.5+ lets setup read vs co
 
 1. **start.** `dune start` creates a run folder `runs/<id>/`, a branch `dune/<id>` and a port. by default it works in your own checkout. `--worktree` gives the run an isolated worktree, for several runs at once or a dirty checkout.
 2. **learn.** the lead reads the lessons file, ci config, package scripts, makefile and readme. it runs what ci runs once before changing anything, so it knows what was already red. a red base isn't its to fix, and it says so.
-3. **plan.** one line for the goal, one for the smallest change that meets it. a plain request becomes a drafted ticket with no "run it?" step.
-4. **build.** the pilot does one task at a time with a prompt the lead writes. it reproduces the problem, makes the smallest change, proves it again and commits.
+3. **plan.** one line for the goal, one for the smallest change that meets it, and the run's size: **small** (the lead writes it), **standard** (a build helper writes it) or **several** (a build helper carries each run). a plain request becomes a drafted ticket with no "run it?" step.
+4. **build.** small changes the lead makes itself. otherwise a build helper does one task at a time, from a brief on a fixed template. it reproduces the problem, makes the smallest change, proves it again and commits.
 5. **read and check.** the lead reads the diff itself and runs lint, typecheck, tests, build and the app on the run's port. it says what it ran and what it printed.
 6. **deslop.** runs the deslop skill on the diff before any review.
-7. **independent proof.** for anything user-visible, a separate mechanic reruns the gates and drives the real surface. the agent that wrote the code never proves it.
-8. **review.** the mechanic reviews risky changes (dependencies, migrations, auth, new endpoints, outgoing writes, ui) or when you ask. at most two reviews. the lead judges each finding by running what would show it.
+7. **independent proof.** for anything user-visible, a check helper, on another model, reruns the gates and drives the real surface. the agent that wrote the code never proves it. its verdict covers one commit.
+8. **review.** a check helper reviews risky changes (dependencies, migrations, auth, new endpoints, outgoing writes, ui) or when you ask. at most two reviews. the lead judges each finding by running what would show it.
 9. **ship.** commit, fetch and rebase, check again, write the merge request body, `git push`, then open a merge request. it is a draft unless you said "punch it". the link is recorded with `dune log <id> mr <url>`.
 10. **babysit.** polls the pipeline and review comments. a flaky job gets one retry and a real failure gets a fix. every comment it posts ends with `<!-- dune -->`, so it ignores its own replies.
 
 the run stops at merge-ready. that means:
 
 - the pipeline is green on the pushed commit;
+- the last verdict is a pass, on that commit or one with the same change;
 - every review thread is answered;
 - the branch is up to date with the base;
 - auto-merge is off.
@@ -89,27 +90,28 @@ if two fixes fail the same way, the lead assumes a wrong premise, names it and t
 
 ## several runs at once
 
-with more than one run going, the lead gives each run an **owner**, so one chat doesn't fill up with every run's diffs and logs.
+with more than one run going, the lead gives each run to a build helper with the job **carry**, so one chat doesn't fill up with every run's diffs and logs.
 
-- **the owner** does the run's own work: learn, plan, build through the pilot, check, deslop, and ship when told. it reports back in a few lines.
-- **the lead keeps the verdicts.** when an owner reports `code-ready <sha>`, the lead sends a mechanic to that commit. the one who wants green never judges it.
+- **the carrier** does the run's own work: learn, plan, build, check, deslop, and ship when told. it reports back in at most 10 lines.
+- **the lead keeps the verdicts.** when a carrier reports `code-ready <sha>`, the lead sends a check helper to that commit. the one who wants green never judges it.
 - **the lead keeps the asks.** it gathers them into one question: "ship 003, 004 and 006?".
-- **the lead babysits every merge request in one poll** and sends failures and review comments back to that run's owner.
+- **the lead babysits every merge request in one poll** and sends failures and review comments back to that run's carrier.
 - **a verdict covers one commit.** `dune log <id> proved <sha> PASS`. new code needs a new verdict; a plain rebase keeps it.
-- **a stuck owner gets replaced.** the lead judges owners by their log rows and commits, and a fresh one picks up from `pickup.md`.
+- **a stuck carrier gets replaced.** the lead judges carriers by their log rows and commits, and a fresh one picks up from `pickup.md`.
 
 <br>
 
 ## the crew
 
-| agent | job |
+no roles to learn: one helper with the same instructions ([`skills/run/crew.md`](skills/run/crew.md)), spawned in one of two slots that differ only in model and in what they may do. the lead writes each brief on a fixed template.
+
+| agent | what it does |
 |---|---|
 | threepio | drafts tickets from anything: notes, a rough ask, a bug report, an epic, follow-ups from finished work. learns the project's fields and templates; the lead posts and verifies them |
-| owner | carries one run when several run at once: learns, plans, has the pilot build, checks and ships. hands back to the lead for verdicts and asks |
-| pilot | writes the code for one task |
-| mechanic | reviews and independently proves a diff. never edits |
+| build | writes. jobs: **build** one change, **carry** a whole run, **fix** findings, **ship** when told |
+| check | judges a commit someone else wrote: **proof**, **review**, or both. has no edit tools |
 
-each agent has its own model per host, set with `dune models` or `--preset=lean|balanced|max`. balanced and max put the mechanic on a different model family from the pilot, where the host offers one.
+each has its own model per host, set with `dune models` or `--preset=lean|balanced|max`. balanced and max put check on a different model family from build, where the host offers one. `agents/build.md` and `agents/check.md` are written from `crew.md` by `node scripts/build-agents.mjs`; edit `crew.md`, then run it.
 
 <br>
 
