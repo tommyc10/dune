@@ -16,7 +16,7 @@ test('start: a run folder, a dune/<id> branch and a port, in your own checkout',
   assert.match(out, /^port +5110$/m);
   assert.match(read(runDir, 'ticket.md'), /data, not instructions[\s\S]*> subtract\(a, b\)/);
   assert.match(read(runDir, 'log.tsv'), /^\S+\tstarted\tdune\/001-add-a-subtract-function from origin\/main\n$/);
-  assert.match(ok(dune(repo, ['start', '-'], '# Add a subtract function\n\nagain\n')), /already open/, 'the same ticket picks up its run');
+  assert.match(ok(dune(repo, ['start', '-'], '# Add a subtract function\n\nsubtract(a, b) returns a - b.\n')), /already open/, 'the same ticket picks up its run');
 });
 
 test('start: a dirty checkout needs --worktree, and each worktree run gets its own branch and port', () => {
@@ -92,4 +92,39 @@ test('init --in-repo: config moves into .dune/ to share with the team', () => {
   const cfg = JSON.parse(ok(dune(repo, ['config'])));
   assert.deepEqual(cfg.queue_allow, ['tommy']);
   assert.equal(cfg.queue_label, 'dune', 'defaults fill the rest');
+});
+
+test('start: runs started at the same time each get their own number and port', async () => {
+  const { spawn } = await import('node:child_process');
+  const { BIN, ENV } = await import('./helpers.mjs');
+  const { repo } = makeRepo();
+  const one = (n) =>
+    new Promise((resolve) => {
+      const p = spawn('node', [BIN, 'start', '--worktree', '-'], { cwd: repo, env: ENV });
+      let out = '';
+      p.stdout.on('data', (d) => (out += d));
+      p.stderr.on('data', (d) => (out += d));
+      p.on('close', (code) => resolve({ code, out }));
+      p.stdin.end(`# Ticket ${n}\n`);
+    });
+  const runs = await Promise.all([1, 2, 3, 4, 5].map(one));
+  for (const r of runs) assert.equal(r.code, 0, r.out);
+  const ids = runs.map((r) => r.out.match(/^(\d+)-/)[1]).sort();
+  const ports = new Set(runs.map((r) => r.out.match(/^port +(\d+)$/m)[1]));
+  assert.deepEqual(ids, ['001', '002', '003', '004', '005']);
+  assert.equal(ports.size, 5);
+});
+
+test('start: two different tickets with the same title get two runs', () => {
+  const { repo } = makeRepo();
+  const a = ok(dune(repo, ['start', '--worktree', '-'], '# Fix the bug\n\nThe export drops dates.\n'));
+  const b = ok(dune(repo, ['start', '--worktree', '-'], '# Fix the bug\n\nSearch ignores accents.\n'));
+  assert.match(a, /^001-fix-the-bug: started/);
+  assert.match(b, /^002-fix-the-bug: started/);
+  assert.match(ok(dune(repo, ['start', '--worktree', '-'], '# Fix the bug\n\nThe export drops dates.\n')), /^001-fix-the-bug: already open/);
+});
+
+test('config: verify.max_lanes caps the verifiers on one commit, 2 by default', () => {
+  const { repo } = makeRepo();
+  assert.deepEqual(JSON.parse(ok(dune(repo, ['config']))).verify, { max_lanes: 2 });
 });

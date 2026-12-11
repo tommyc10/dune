@@ -1,13 +1,13 @@
 #!/usr/bin/env node
-// Writes agents/build.md and agents/check.md from skills/run/crew.md.
+// Writes agents/agent.md and agents/verifier.md from skills/run/worker.md.
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { CREW, crewAgentText } from '../lib/crew.mjs';
+import { HELPERS, helperAgentText } from '../lib/helpers.mjs';
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
-for (const slot of Object.keys(CREW)) {
+for (const slot of Object.keys(HELPERS)) {
   const file = path.join(ROOT, 'agents', `${slot}.md`);
-  fs.writeFileSync(file, crewAgentText(slot));
+  fs.writeFileSync(file, helperAgentText(slot));
   console.log(`wrote ${path.relative(ROOT, file)}`);
 }

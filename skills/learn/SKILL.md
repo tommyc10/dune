@@ -24,9 +24,9 @@ Keep a finding only if it will still hold in six months and would change what a 
 
 1. **The repository's code.** A test, a lint, a type, a script or a CI step, whose failure names the fix. Show it fails on this run's mistake.
 2. **Dune's code.** A check in the `dune` CLI, with a test in dune's repo.
-3. **Instructions, for judgment calls only.** About the repository: its `AGENTS.md`, `CLAUDE.md` or `.github/copilot-instructions.md`, whichever it has. About how dune runs: the run skill, a playbook, [crew.md](../run/crew.md) or an agent file. Read the file first and drop what it already says. Change a line before adding one. A skill that should have fired gets a sharper description.
+3. **Instructions, for judgment calls only.** About the repository: its `AGENTS.md`, `CLAUDE.md` or `.github/copilot-instructions.md`, whichever it has. About how dune runs: the run skill, a playbook, [worker.md](../run/worker.md), a skill or an agent file. Read the file first and drop what it already says. Change a line before adding one. A skill that should have fired gets a sharper description.
 
-`<dune>` is two folders above this skill's folder. Edit it only when it's a git checkout (`git -C <dune> rev-parse` succeeds) outside any `plugins/cache/` folder; otherwise give the change as a patch. After editing `crew.md`, run `node <dune>/scripts/build-agents.mjs`. Run `npm test` in `<dune>` after any dune change.
+`<dune>` is two folders above this skill's folder. Edit it only when it's a git checkout (`git -C <dune> rev-parse` succeeds) outside any `plugins/cache/` folder; otherwise give the change as a patch. After editing `worker.md`, run `node <dune>/scripts/build-agents.mjs`. Run `npm test` in `<dune>` after any dune change.
 
 A `lessons.md` left in this repository's dune folder (`dune where`) by dune 0.9 or older: route each line the same way, then delete the file.
 

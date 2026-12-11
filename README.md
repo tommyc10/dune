@@ -67,12 +67,12 @@ needs node 20+ and git on the path. on copilot, node 22.5+ lets setup read vs co
 
 1. **start.** `dune start` creates a run folder `runs/<id>/`, a branch `dune/<id>` and a port. by default it works in your own checkout. `--worktree` gives the run an isolated worktree, for several runs at once or a dirty checkout.
 2. **orient.** the lead reads the ci config, package scripts, makefile and readme. it runs what ci runs once before changing anything, so it knows what was already red. a red base isn't its to fix, and it says so.
-3. **plan.** one line for the goal, one for the smallest change that meets it, and the run's size: **small** (the lead writes it), **standard** (a build helper writes it) or **several** (a build helper carries each run). a plain request becomes a drafted ticket with no "run it?" step.
-4. **build.** small changes the lead makes itself. otherwise a build helper does one task at a time, from a brief on a fixed template. it reproduces the problem, makes the smallest change, proves it again and commits.
+3. **design.** one line for the goal, one for the smallest change, and the run's size: **small** (the lead writes it), **standard** (a helper writes it) or **several** (a helper owns each run). anything past small gets the **architect** skill: the data shape, where the logic lives, and the steps. a plain request becomes a drafted ticket with no "run it?" step.
+4. **write.** small changes the lead makes itself. otherwise the lead briefs an **agent** with the design, one step at a time. it reproduces the problem, makes the smallest change, proves it again and commits.
 5. **read and check.** the lead reads the diff itself and runs lint, typecheck, tests, build and the app on the run's port. it says what it ran and what it printed.
-6. **deslop.** runs the deslop skill on the diff before any review.
-7. **independent proof.** for anything user-visible, a check helper, on another model, reruns the gates and drives the real surface. the agent that wrote the code never proves it. its verdict covers one commit.
-8. **review.** a check helper reviews risky changes (dependencies, migrations, auth, new endpoints, outgoing writes, ui) or when you ask. at most two reviews. the lead judges each finding by running what would show it.
+6. **deslop.** runs the deslop skill on the diff before any verdict.
+7. **verify.** the **verify** skill proves the commit, sized to the change. the agent that wrote the code never proves it, and a verdict covers one commit.
+8. **learn the surface.** the first time a verifier works out how to start and drive your app, the lead writes it down in `verify.md` for every later run.
 9. **ship.** commit, fetch and rebase, check again, write the merge request body, `git push`, then open a merge request. it is a draft unless you said "punch it". the link is recorded with `dune log <id> mr <url>`.
 10. **babysit.** polls the pipeline and review comments. a flaky job gets one retry and a real failure gets a fix. every comment it posts ends with `<!-- dune -->`, so it ignores its own replies.
 
@@ -88,44 +88,75 @@ if two fixes fail the same way, the lead assumes a wrong premise, names it and t
 
 <br>
 
-## several runs at once
+## verification, sized to the change
 
-with more than one run going, the lead gives each run to a build helper with the job **carry**, so one chat doesn't fill up with every run's diffs and logs.
+checking costs tokens, so the number of checkers follows the change. a swarm runs only when you ask for it.
 
-- **the carrier** does the run's own work: orient, plan, build, check, deslop, and ship when told. it reports back in at most 10 lines.
-- **the lead keeps the verdicts.** when a carrier reports `code-ready <sha>`, the lead sends a check helper to that commit. the one who wants green never judges it.
-- **the lead keeps the asks.** it gathers them into one question: "ship 003, 004 and 006?".
-- **the lead babysits every merge request in one poll** and sends failures and review comments back to that run's carrier.
-- **a verdict covers one commit.** `dune log <id> proved <sha> PASS`. new code needs a new verdict; a plain rebase keeps it.
-- **a stuck carrier gets replaced.** the lead judges carriers by their log rows and commits, and a fresh one picks up from `pickup.md`.
+| change | who checks | helpers |
+|---|---|---|
+| small: wording, config, a few lines | the lead runs the gates itself | 0 |
+| standard: anything a user can see or call | one verifier, on another model: the gates and the live app | 1 |
+| risky: dependencies, migrations, auth, new endpoints, outgoing writes, ui | a verifier and a **bounty** hunt on the diff | 2 |
+| "full check", or a finding nobody could pin down | a swarm of lanes on one commit | up to `verify.max_lanes` (default 2) |
+
+a finding counts only with the command that shows it, and the lead reruns that command itself before it blocks anything.
 
 <br>
 
-## the crew
+## several runs at once
 
-no roles to learn: one helper with the same instructions ([`skills/run/crew.md`](skills/run/crew.md)), spawned in one of two slots that differ only in model and in what they may do. the lead writes each brief on a fixed template.
+with more than one run going, the lead gives each run to an agent with the job **own**, so one chat doesn't fill up with every run's diffs and logs.
 
-| agent | what it does |
+- **the owner** does the run's own work: orient, design, write, check, deslop, and ship when told. it reports back in at most 10 lines.
+- **the lead keeps the verdicts.** when an owner reports `code-ready <sha>`, the lead runs verify on that commit. the one who wants green never judges it.
+- **the lead keeps the asks.** it gathers them into one question: "ship 003, 004 and 006?".
+- **the lead babysits every merge request in one poll** and sends failures and review comments back to that run's owner.
+- **a verdict covers one commit.** `dune log <id> proved <sha> PASS`. new code needs a new verdict; a plain rebase keeps it.
+- **a stuck owner gets replaced.** the lead judges owners by their log rows and commits, and a fresh one picks up from `pickup.md`.
+
+<br>
+
+## the helpers
+
+like pstack, dune has one helper and briefs it for each job. it comes in two files with the same instructions ([`skills/run/worker.md`](skills/run/worker.md)), because copilot takes a helper's model from its file.
+
+| helper | jobs |
 |---|---|
-| threepio | drafts tickets from anything: notes, a rough ask, a bug report, an epic, follow-ups from finished work. learns the project's fields and templates; the lead posts and verifies them |
-| build | writes. jobs: **build** one change, **carry** a whole run, **fix** findings, **ship** when told |
-| check | judges a commit someone else wrote: **proof**, **review**, or both. has no edit tools |
+| agent | **write** one change, **own** a whole run, **fix** findings, **ship** when told, draft **tickets** |
+| verifier | **verify** a commit someone else wrote, or **hunt** it for bugs. no edit tools, and on another model |
 
-each has its own model per host, set with `dune models` or `--preset=lean|balanced|max`. balanced and max put check on a different model family from build, where the host offers one. `agents/build.md` and `agents/check.md` are written from `crew.md` by `node scripts/build-agents.mjs`; edit `crew.md`, then run it.
+each has its own model per host, set with `dune models` or `--preset=lean|balanced|max`. balanced and max put the verifier on a different model family from the agent, where the host offers one. `agents/agent.md` and `agents/verifier.md` are written from `worker.md` by `node scripts/build-agents.mjs`; edit `worker.md`, then run it.
+
+## the skills
+
+the lead calls skills by name when their moment comes, the way pstack's poteto-mode does. each one also works on its own.
+
+| skill | when |
+|---|---|
+| `/dune:run` | the one command: picks the playbook and drives it |
+| `/dune:architect` | before anyone writes a change that crosses a function boundary |
+| `/dune:verify` | proves one commit, sized to the change |
+| `/dune:bounty` | hunts for bugs nobody has reported, and keeps only the ones a command proves |
+| `/dune:tickets` | drafts tickets from notes, an epic or a bug report |
+| `/dune:deslop` | strips slop from a diff before a verdict |
+| `/dune:sharpen` | improves a prompt before acting on it |
+| `/dune:learn` | turns a run's mistakes into checks |
+| `/dune:setup` | once per machine |
 
 <br>
 
 ## one command
 
-`/dune:run` takes anything and picks the flow. its first line says how it read your input, so a wrong guess costs one correction.
+`/dune:run` takes anything and picks the playbook. its first line says how it read your input, so a wrong guess costs one correction.
 
 ```text
-/dune:run #12                              a ticket: a run
+/dune:run #12                              a ticket: feature or bug-fix
 /dune:run the export ignores dates          one change: draft a ticket, then a run
-/dune:run <meeting notes>                   threepio drafts tickets; each one runs, in parallel
+/dune:run <meeting notes>                   intake: tickets drafted; each one runs, in parallel
 /dune:run <epic link>                       plan-epic: ordered tickets, then each one runs
-/dune:run why is search slow?               spike: an answer with evidence, nothing ships
-/dune:run prototype offline sync            poc: a demo and a journal of what production needs
+/dune:run find bugs in the billing module   bounty: proven bugs, then a fix for each you want
+/dune:run why is search slow?               investigation: an answer with evidence, nothing ships
+/dune:run prototype offline sync            prototype: a demo and a journal of what production needs
 /dune:run review !341                       review-an-mr: someone else's merge request
 /dune:run where's 004 at?                   talk-to-a-run
 /dune:run work the queue, punch it          labelled tickets from trusted users, unattended
@@ -143,8 +174,7 @@ you rarely need the slash: "fix the export bug" or "make tickets from these note
   - it asks you only what it can't decide.
   - it never merges, approves or sets auto-merge. it turns auto-merge off if it finds it on.
   - it stays active until every run is merge-ready or waiting on a person.
-- **playbooks** the router picks from: `intake`, `plan-epic`, `bug-fix`, `spike`, `perf`, `hillclimb` (run to a number), `poc`, `review-an-mr`, `pause-and-pickup` and `talk-to-a-run`.
-- **two helpers** you can also call on their own: `/dune:sharpen` improves a prompt, `/dune:deslop` strips slop from a diff, and `/dune:learn` turns a run's mistakes into checks. `/dune:setup` runs once per machine.
+- **playbooks** the router picks from: `feature`, `bug-fix`, `intake`, `plan-epic`, `investigation`, `perf`, `hillclimb` (run to a number), `prototype`, `review-an-mr`, `pause-and-pickup` and `talk-to-a-run`.
 
 every session also gets five short rules: recommend and carry on, send work that ships through `/dune:run`, prove it on the real thing, ask before anything outward, and say exactly where work stands.
 
@@ -181,8 +211,9 @@ every session also gets five short rules: recommend and carry on, send work that
 ~/.dune/
   models.json          the model for each agent, per host
   repos/<repo>-<hash>/ one per repo · `dune where` prints it (or .dune/ in the repo, to commit)
-    config.json        base_branch, ports, queue_label, queue_allow · lib/config.mjs
+    config.json        base_branch, ports, queue_label, queue_allow, verify.max_lanes · lib/config.mjs
     runs/<id>/         run.json, ticket.md, log.tsv, and whatever the playbook keeps
+    verify.md          how to start and drive this app, written by the first run that needed it
     worktrees/<id>/    one git worktree per --worktree run
 ```
 

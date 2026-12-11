@@ -37,29 +37,33 @@ test('Copilot runs the same hook from its own file', () => {
   assert.equal(copilot.replaceAll('${PLUGIN_ROOT}', '${CLAUDE_PLUGIN_ROOT}').replace('session.mjs\\" copilot', 'session.mjs\\"'), claude);
 });
 
-test('on Copilot, a preset puts check on another family, and each slot gets its own file', () => {
+test('on Copilot, a preset puts the verifier on another family, and each helper gets its own file', () => {
   const env = copilotEnv();
   const { repo } = makeRepo();
   fs.mkdirSync(path.join(env.COPILOT_HOME, 'agents'), { recursive: true });
   fs.writeFileSync(path.join(env.COPILOT_HOME, 'agents/dune-pilot.agent.md'), 'from 0.8.0\n');
+  fs.writeFileSync(path.join(env.COPILOT_HOME, 'agents/dune-check.agent.md'), 'from 0.9.0\n');
   fs.writeFileSync(path.join(env.COPILOT_HOME, 'agents/mine.agent.md'), 'not dune\n');
   fs.writeFileSync(path.join(env.COPILOT_HOME, 'settings.json'), JSON.stringify({ theme: 'dark', subagents: { agents: { 'dune-pilot': { model: 'gpt-5.5' }, 'dune-owner': { model: 'gpt-5.5', effortLevel: 'high' }, mine: { model: 'gpt-5.5' } } } }));
-  const set = dune(repo, ['models', '--preset=balanced', 'build=Claude Opus 5.5'], undefined, env);
+  const set = dune(repo, ['models', '--preset=balanced', 'agent=Claude Opus 5.5'], undefined, env);
   assert.equal(set.code, 0, set.out);
-  assert.match(set.out, /build\s+dune-build on claude-opus-5\.5/);
-  assert.match(set.out, /check\s+dune-check on gpt-5\.5/);
-  assert.match(set.out, /threepio\s+dune-threepio on claude-sonnet-5\.5/);
+  assert.match(set.out, /agent\s+dune-agent on claude-opus-5\.5/);
+  assert.match(set.out, /verifier\s+dune-verifier on gpt-5\.5/);
   assert.doesNotMatch(set.out, /same model family|Not on this plan/);
-  const build = fs.readFileSync(path.join(env.COPILOT_HOME, 'agents/dune-build.agent.md'), 'utf8');
-  assert.match(build, /^---\nname: dune-build\ndescription: "Dune build\./);
-  assert.match(build, /\nmodel: \[claude-opus-5\.5, "Claude Opus 5\.5 \(copilot\)"\]\nmodel-policy: required\ninclude-custom-instructions: true\n/);
-  assert.match(build, /The lead owns the run/, 'the crew instructions are the body');
-  for (const a of ['threepio', 'build', 'check']) assert.ok(fs.existsSync(path.join(env.COPILOT_HOME, `agents/dune-${a}.agent.md`)), a);
+  const agent = fs.readFileSync(path.join(env.COPILOT_HOME, 'agents/dune-agent.agent.md'), 'utf8');
+  assert.match(agent, /^---\nname: dune-agent\ndescription: "Dune agent\./);
+  assert.match(agent, /\nmodel: \[claude-opus-5\.5, "Claude Opus 5\.5 \(copilot\)"\]\nmodel-policy: required\ninclude-custom-instructions: true\n/);
+  assert.match(agent, /The lead owns the run/, 'the worker rules are the body');
+  assert.doesNotMatch(agent, /^tools:/m, 'the agent keeps every tool');
+  const verifier = fs.readFileSync(path.join(env.COPILOT_HOME, 'agents/dune-verifier.agent.md'), 'utf8');
+  assert.match(verifier, /\ntools: \[read, search, execute, todo\]\n/, 'the verifier has no edit tool on Copilot either');
+  for (const a of ['agent', 'verifier']) assert.ok(fs.existsSync(path.join(env.COPILOT_HOME, `agents/dune-${a}.agent.md`)), a);
   assert.equal(fs.existsSync(path.join(env.COPILOT_HOME, 'agents/dune-pilot.agent.md')), false, 'an agent dune no longer has is removed');
+  assert.equal(fs.existsSync(path.join(env.COPILOT_HOME, 'agents/dune-check.agent.md')), false, "0.9's check file is removed");
   assert.ok(fs.existsSync(path.join(env.COPILOT_HOME, 'agents/mine.agent.md')), 'other agents are left alone');
   const settings = JSON.parse(fs.readFileSync(path.join(env.COPILOT_HOME, 'settings.json'), 'utf8'));
   assert.equal(settings.theme, 'dark');
-  assert.equal(settings.subagents.agents['dune-check'].model, 'gpt-5.5');
+  assert.equal(settings.subagents.agents['dune-verifier'].model, 'gpt-5.5');
   assert.equal(settings.subagents.agents['dune-pilot'], undefined, "an old agent's model goes with its file");
   assert.deepEqual(settings.subagents.agents['dune-owner'], { effortLevel: 'high' }, 'only the model is taken, not what the user set');
   assert.equal(settings.subagents.agents.mine.model, 'gpt-5.5');
@@ -72,41 +76,41 @@ test('on Copilot without VS Code, --from reads the plan from pasted text and pre
   const error = 'Model "dune-list-models" is not available. Available models: Claude Sonnet 5.5 (copilot), Claude Opus 4.8 (copilot), GPT-6.2 Sol (copilot), GPT-5.6 Sol (copilot), GPT-6 Luna (copilot), gpt-5.3-codex. Unavailable (exceeds session cost): Claude Opus 5.5 (copilot)';
   const set = dune(repo, ['models', '--preset=balanced', `--from=${error}`], undefined, env);
   assert.equal(set.code, 0, set.out);
-  assert.match(set.out, /build\s+dune-build on claude-sonnet-5\.5/);
-  assert.match(set.out, /check\s+dune-check on gpt-6\.2-sol/);
+  assert.match(set.out, /agent\s+dune-agent on claude-sonnet-5\.5/);
+  assert.match(set.out, /verifier\s+dune-verifier on gpt-6\.2-sol/);
   assert.match(set.out, /claude-opus-5\.5 \(costs more than the session model\)/);
   const max = dune(repo, ['models', '--preset=max'], undefined, env).out;
-  assert.match(max, /build\s+dune-build on claude-opus-5\.5/, 'the saved list is used without --from');
-  assert.match(max, /threepio, build cost more than the session model/);
-  assert.match(dune(repo, ['models', 'check=gemini-9'], undefined, env).out, /Not on this plan's list: check \(gemini-9\)/);
-  assert.doesNotMatch(fs.readFileSync(path.join(env.COPILOT_HOME, 'agents/dune-check.agent.md'), 'utf8'), /model-policy/, 'a model not on the list must not refuse to start');
+  assert.match(max, /agent\s+dune-agent on claude-opus-5\.5/, 'the saved list is used without --from');
+  assert.match(max, /agent costs more than the session model/);
+  assert.match(dune(repo, ['models', 'verifier=gemini-9'], undefined, env).out, /Not on this plan's list: verifier \(gemini-9\)/);
+  assert.doesNotMatch(fs.readFileSync(path.join(env.COPILOT_HOME, 'agents/dune-verifier.agent.md'), 'utf8'), /model-policy/, 'a model not on the list must not refuse to start');
   assert.equal(dune(repo, ['models', '--from=nothing here'], undefined, env).code, 1);
   fs.writeFileSync(path.join(env.COPILOT_HOME, 'settings.json'), JSON.stringify({ model: 'auto' }));
   assert.match(dune(repo, ['models'], undefined, env).out, /Copilot's model is Auto/);
 });
 
-test('on Claude Code, presets set every slot, one can be overridden, and 0.8 settings carry over', () => {
+test('on Claude Code, presets set every slot, one can be overridden, and older settings carry over', () => {
   const { repo } = makeRepo();
   const env = { ...ENV, DUNE_HOME: tmp('dune-home-') };
-  assert.match(dune(repo, ['models'], undefined, env).out, /check\s+dune:check on opus/, 'balanced is the default');
-  const lean = dune(repo, ['models', '--preset', 'lean', 'build=opus'], undefined, env).out;
-  assert.match(lean, /threepio\s+dune:threepio on haiku/);
-  assert.match(lean, /build\s+dune:build on opus/);
-  assert.match(lean, /check\s+dune:check on sonnet/);
+  assert.match(dune(repo, ['models'], undefined, env).out, /verifier\s+dune:verifier on opus/, 'balanced is the default');
+  const lean = dune(repo, ['models', '--preset', 'lean', 'agent=opus'], undefined, env).out;
+  assert.match(lean, /agent\s+dune:agent on opus/);
+  assert.match(lean, /verifier\s+dune:verifier on sonnet/);
   assert.equal(dune(repo, ['models', '--preset=huge'], undefined, env).code, 1);
   assert.equal(dune(repo, ['models', 'pilot=opus'], undefined, env).code, 1);
   fs.writeFileSync(path.join(env.DUNE_HOME, 'models.json'), JSON.stringify({ 'claude-code': { pilot: 'haiku', mechanic: 'sonnet', owner: 'opus' } }));
   const old = dune(repo, ['models'], undefined, env).out;
-  assert.match(old, /build\s+dune:build on haiku/);
-  assert.match(old, /check\s+dune:check on sonnet/);
-  dune(repo, ['models', 'threepio=sonnet'], undefined, env);
-  assert.deepEqual(JSON.parse(fs.readFileSync(path.join(env.DUNE_HOME, 'models.json'), 'utf8'))['claude-code'], { threepio: 'sonnet', build: 'haiku', check: 'sonnet' });
+  assert.match(old, /agent\s+dune:agent on haiku/);
+  assert.match(old, /verifier\s+dune:verifier on sonnet/);
+  fs.writeFileSync(path.join(env.DUNE_HOME, 'models.json'), JSON.stringify({ 'claude-code': { threepio: 'haiku', build: 'opus', check: 'sonnet' } }));
+  dune(repo, ['models', 'verifier=opus'], undefined, env);
+  assert.deepEqual(JSON.parse(fs.readFileSync(path.join(env.DUNE_HOME, 'models.json'), 'utf8'))['claude-code'], { agent: 'opus', verifier: 'opus' }, '0.9 names carry over and drop out');
 });
 
-test('the crew agent files are written from skills/run/crew.md', async () => {
-  const { CREW, crewAgentText } = await import('../lib/crew.mjs');
-  for (const slot of Object.keys(CREW)) assert.equal(fs.readFileSync(path.join(ROOT, `agents/${slot}.md`), 'utf8'), crewAgentText(slot), `agents/${slot}.md is stale: run node scripts/build-agents.mjs`);
-  assert.match(crewAgentText('check'), /\ndisallowedTools: Edit, Write, NotebookEdit\n/);
+test('the helper agent files are written from skills/run/worker.md', async () => {
+  const { HELPERS, helperAgentText } = await import('../lib/helpers.mjs');
+  for (const slot of Object.keys(HELPERS)) assert.equal(fs.readFileSync(path.join(ROOT, `agents/${slot}.md`), 'utf8'), helperAgentText(slot), `agents/${slot}.md is stale: run node scripts/build-agents.mjs`);
+  assert.match(helperAgentText('verifier'), /\ndisallowedTools: Edit, Write, NotebookEdit\n/);
 });
 
 test('the session hook gives every session the rules, and the CLI where dune has run', () => {

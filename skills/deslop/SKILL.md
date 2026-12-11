@@ -17,6 +17,6 @@ Read the whole diff: `git diff <base>...HEAD`, or the run's diff. Look for each 
 - **Leftovers.** Debug prints, TODOs from this change, stray files, unrelated reformatting.
 - **Names** with filler (`data`, `info`, `helper`, `manager`, `handleThing2`) when a plain name says what it is.
 
-Fix them: small ones yourself, a larger batch through a build helper with this list in its brief. Behaviour must not change, so run the same checks before and after and compare.
+Fix them: small ones yourself, a larger batch through an agent (the job **write**) with this list in its brief. Behaviour must not change, so run the same checks before and after and compare.
 
 Report how many lines the diff lost, and one line per kind of slop you removed.
