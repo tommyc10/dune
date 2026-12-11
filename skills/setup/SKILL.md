@@ -26,5 +26,5 @@ description: "Set dune up on this machine: a model for threepio and each crew sl
    - After `dune models`, restart the Copilot CLI or VS Code chat so they load the new agent files.
 3. Site: the lead talks to GitLab, GitHub and the tracker with an MCP server, `glab` or `gh`. If doctor says neither is logged in, tell the user how to log in, or which MCP server to add.
 4. Permissions: `dune permissions`, and on the user's yes in Claude Code, `dune permissions --write`.
-5. Optional, per repository: `dune init --in-repo` moves its dune folder into `.dune/` so the team shares `config.json` and `lessons.md`. Mention `queue_label` and `queue_allow` in `config.json` if the user wants punch it to work a queue of labelled tickets.
+5. Optional, per repository: `dune init --in-repo` moves its dune folder into `.dune/` so the team shares `config.json`. Mention `queue_label` and `queue_allow` in `config.json` if the user wants punch it to work a queue of labelled tickets.
 6. `dune doctor` again, then tell the user to start with `/dune:run` from inside a repository.

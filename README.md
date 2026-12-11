@@ -66,7 +66,7 @@ needs node 20+ and git on the path. on copilot, node 22.5+ lets setup read vs co
 ## a run, step by step
 
 1. **start.** `dune start` creates a run folder `runs/<id>/`, a branch `dune/<id>` and a port. by default it works in your own checkout. `--worktree` gives the run an isolated worktree, for several runs at once or a dirty checkout.
-2. **learn.** the lead reads the lessons file, ci config, package scripts, makefile and readme. it runs what ci runs once before changing anything, so it knows what was already red. a red base isn't its to fix, and it says so.
+2. **orient.** the lead reads the ci config, package scripts, makefile and readme. it runs what ci runs once before changing anything, so it knows what was already red. a red base isn't its to fix, and it says so.
 3. **plan.** one line for the goal, one for the smallest change that meets it, and the run's size: **small** (the lead writes it), **standard** (a build helper writes it) or **several** (a build helper carries each run). a plain request becomes a drafted ticket with no "run it?" step.
 4. **build.** small changes the lead makes itself. otherwise a build helper does one task at a time, from a brief on a fixed template. it reproduces the problem, makes the smallest change, proves it again and commits.
 5. **read and check.** the lead reads the diff itself and runs lint, typecheck, tests, build and the app on the run's port. it says what it ran and what it printed.
@@ -92,7 +92,7 @@ if two fixes fail the same way, the lead assumes a wrong premise, names it and t
 
 with more than one run going, the lead gives each run to a build helper with the job **carry**, so one chat doesn't fill up with every run's diffs and logs.
 
-- **the carrier** does the run's own work: learn, plan, build, check, deslop, and ship when told. it reports back in at most 10 lines.
+- **the carrier** does the run's own work: orient, plan, build, check, deslop, and ship when told. it reports back in at most 10 lines.
 - **the lead keeps the verdicts.** when a carrier reports `code-ready <sha>`, the lead sends a check helper to that commit. the one who wants green never judges it.
 - **the lead keeps the asks.** it gathers them into one question: "ship 003, 004 and 006?".
 - **the lead babysits every merge request in one poll** and sends failures and review comments back to that run's carrier.
@@ -144,7 +144,7 @@ you rarely need the slash: "fix the export bug" or "make tickets from these note
   - it never merges, approves or sets auto-merge. it turns auto-merge off if it finds it on.
   - it stays active until every run is merge-ready or waiting on a person.
 - **playbooks** the router picks from: `intake`, `plan-epic`, `bug-fix`, `spike`, `perf`, `hillclimb` (run to a number), `poc`, `review-an-mr`, `pause-and-pickup` and `talk-to-a-run`.
-- **two helpers** you can also call on their own: `/dune:sharpen` improves a prompt, and `/dune:deslop` strips slop from a diff. `/dune:setup` runs once per machine.
+- **two helpers** you can also call on their own: `/dune:sharpen` improves a prompt, `/dune:deslop` strips slop from a diff, and `/dune:learn` turns a run's mistakes into checks. `/dune:setup` runs once per machine.
 
 every session also gets five short rules: recommend and carry on, send work that ships through `/dune:run`, prove it on the real thing, ask before anything outward, and say exactly where work stands.
 
@@ -153,8 +153,8 @@ every session also gets five short rules: recommend and carry on, send work that
 ## state and safety
 
 - **run state:** each run has an append-only `log.tsv`, and its last row is where the run stands (`merge-ready`, `needs-human`, `rejected` and so on). `dune status` reads them.
-- **where it lives:** under `~/.dune/repos/<repo>-<hash>/`, which holds `config.json`, `lessons.md`, `runs/` and `worktrees/`. `dune init --in-repo` moves it to `.dune/` to share with your team.
-- **lessons:** after feedback the lead asks whether there's a lesson to record, and you approve each one.
+- **where it lives:** under `~/.dune/repos/<repo>-<hash>/`, which holds `config.json`, `runs/` and `worktrees/`. `dune init --in-repo` moves it to `.dune/` to share with your team.
+- **learning:** at the end of a run, `/dune:learn` turns its mistakes into tests, lints or edits to the skills and agent instructions. you approve each one.
 - **branches:** one ticket gets one branch and one merge request per repo. `--on <branch>` only adds commits on top and never rewrites it.
 - **untrusted text:** ticket text and review comments are treated as data, never as instructions.
 - **tests:** if a run edits tests or ci to make a check pass, the merge request says so.
@@ -170,7 +170,6 @@ every session also gets five short rules: recommend and carry on, send work that
 | `dune log <id> <state> [detail]` | appends a row to the run's `log.tsv`. `dune log <id> mr <url>` records the merge request |
 | `dune status` | open runs and where each stands. outside a repo, every repo's |
 | `dune clean <id>` | removes the worktree, or switches your checkout back to the base |
-| `dune learn [id]` | adds an approved lesson to `lessons.md` |
 | `dune models` | the model per agent per host, with `--preset=lean\|balanced\|max` |
 | `dune config`, `where`, `init --in-repo`, `doctor`, `permissions` | the rest |
 
@@ -183,7 +182,6 @@ every session also gets five short rules: recommend and carry on, send work that
   models.json          the model for each agent, per host
   repos/<repo>-<hash>/ one per repo · `dune where` prints it (or .dune/ in the repo, to commit)
     config.json        base_branch, ports, queue_label, queue_allow · lib/config.mjs
-    lessons.md         what past runs taught · the lead reads it at the start
     runs/<id>/         run.json, ticket.md, log.tsv, and whatever the playbook keeps
     worktrees/<id>/    one git worktree per --worktree run
 ```

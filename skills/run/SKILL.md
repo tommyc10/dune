@@ -84,7 +84,7 @@ Since last time: <what changed, and the last report>            (a fresh helper 
 Log each step as you reach it: `dune log <id> <state> [detail]`. The last row of the run's `log.tsv` is where it stands, and `dune status` reads it.
 
 1. **Start.** Get the ticket into a file. For a ticket on a site, read it and its comments with your tools and save it as `ticket-<name>.json` (`{"ref", "url", "title", "body", "comments": [{"author", "body"}]}`) in your scratch folder. Then `dune start <file>`, or `dune start - <<'EOF'` with the ticket. It creates the run folder `runs/<id>/`, a branch `dune/<id>` and a port. By default it works in your own checkout. Add `--worktree` for an isolated worktree when you run several at once or the checkout is dirty. Add `--on <branch>` to work on a branch that already has a merge request.
-2. **Learn.** Read the lessons file (`dune start` names it), the CI config, the package scripts, the Makefile and the README. Run what CI runs once, before you change anything, so you know what was already red. A red base isn't yours to fix: say so, and leave it out of your judgment of the change.
+2. **Orient.** Read the CI config, the package scripts, the Makefile and the README. Run what CI runs once, before you change anything, so you know what was already red. A red base isn't yours to fix: say so, and leave it out of your judgment of the change.
 3. **Plan.** Write one line for the goal and one for the smallest change that meets it. A plain request becomes a drafted ticket in [threepio's format](../../agents/threepio.md), written by you for one change, then runs straight away. There is no "run it?" step. Filing that ticket on a site is outward, so offer it at ship. `dune log <id> planned`.
 4. **Build.** Small: write it yourself. Standard: spawn a build helper with the job **build**, one task at a time, so your reading stays separate from the writing. It reproduces the problem, makes the smallest change, proves it again, and commits. A fix round gets a fresh helper, with **Since last time** filled in. `dune log <id> building`.
 5. **Read and check.** Read the diff yourself (`git diff <base>...HEAD`). Run lint, typecheck, tests, build, and the app on the run's port. Say what you ran and what it printed. "It compiles" and "inconclusive" are not done. `dune log <id> checking`.
@@ -139,9 +139,9 @@ Then `dune log <id> merge-ready`. When something only a person can decide blocks
 - If two fixes fail the same way, assume a wrong premise. Name it, write it down, and test it directly before a third try. Then change the approach, or report exactly what blocks you and what you'd need.
 - Reversible work never waits on the user. Recommend, act, report.
 
-## Lessons
+## Learn
 
-After feedback, from the user or a reviewer, ask the user whether there's a lesson every future run here should know. Propose it as one line. Record each one only after the user approves it: `dune learn <id> <<'EOF'`.
+When a run, or a batch of runs, ends, run the [learn](../learn/SKILL.md) skill on it. It turns the run's mistakes into tests, lints or edits to the instructions, each one only after the user says yes.
 
 ## Report
 

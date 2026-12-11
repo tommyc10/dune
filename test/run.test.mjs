@@ -77,14 +77,13 @@ test('clean: switches your checkout back to the base, or removes the worktree; s
   assert.equal(ok(dune(repo, ['status'])).trim(), 'No open runs.');
 });
 
-test('learn and init --in-repo: lessons move into .dune/ to share with the team', () => {
+test('init --in-repo: config moves into .dune/ to share with the team', () => {
   const { repo } = makeRepo();
-  ok(dune(repo, ['learn'], 'Run the e2e suite with --workers=1.\n'));
-  const before = ok(dune(repo, ['where'])).match(/^lessons (\S+)/m)[1];
-  assert.match(read(before), /- Run the e2e suite with --workers=1\./);
+  const before = ok(dune(repo, ['where'])).match(/^config  (\S+)/m)[1];
+  write(path.dirname(before), 'config.json', '{ "base_branch": "main" }\n');
 
-  assert.match(ok(dune(repo, ['init', '--in-repo'])), /Moved lessons\.md/);
-  assert.match(read(repo, '.dune/lessons.md'), /--workers=1/);
+  assert.match(ok(dune(repo, ['init', '--in-repo'])), /Moved config\.json/);
+  assert.match(read(repo, '.dune/config.json'), /base_branch/);
   assert.equal(read(repo, '.dune/.gitignore'), 'runs/\nworktrees/\n');
   assert.match(ok(dune(repo, ['where'])), new RegExp(`folder  ${repo}/.dune \\(in the repo\\)`));
   assert.equal(fs.existsSync(before), false);

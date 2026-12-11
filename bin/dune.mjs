@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import { context, contextFor, forge, initInRepo, knownRepos } from '../lib/config.mjs';
 import { modelsReport, setModels } from '../lib/models.mjs';
 import { permissionsReport } from '../lib/permissions.mjs';
-import { STATES, clean, learn, log, start, status } from '../lib/run.mjs';
+import { STATES, clean, log, start, status } from '../lib/run.mjs';
 import { DuneError, run } from '../lib/sh.mjs';
 
 const USAGE = `dune: the small CLI behind the dune lead. It makes a run folder, a branch and a port, keeps the
@@ -18,7 +18,6 @@ log, and cleans up. The skills do the rest, and the lead's own tools talk to sit
   dune log <id> mr <url>         record the merge request
   dune status                    open runs and where each stands; outside a repo, every repo's
   dune clean <id> [--force]      remove the run's worktree, or switch your checkout back to the base
-  dune learn [id]                add the lesson on stdin to this repo's lessons.md
   dune config                    this repo's config, with defaults filled in
   dune where                     this repo's dune folder
   dune init --in-repo            move this repo's dune folder into .dune/ to share with the team
@@ -100,7 +99,6 @@ function main(argv) {
           `code     ${r.dir}${r.worktree ? '' : ' (your checkout)'}`,
           `run      ${ctx.paths.runs}/${r.id}/`,
           `port     ${r.port}`,
-          ...(fs.existsSync(ctx.paths.lessons) ? [`lessons  ${ctx.paths.lessons}`] : []),
         ].join('\n'),
       );
     }
@@ -110,12 +108,10 @@ function main(argv) {
       return console.log(status(ctx));
     case 'clean':
       return console.log(clean(ctx, id, { force: argv.includes('--force') }));
-    case 'learn':
-      return console.log(learn(ctx, stdin(), id));
     case 'config':
       return console.log(JSON.stringify(ctx.cfg, null, 2));
     case 'where':
-      return console.log([`folder  ${ctx.paths.dune}${ctx.paths.inRepo ? ' (in the repo)' : ''}`, `config  ${ctx.paths.config}`, `lessons ${ctx.paths.lessons}`, `runs    ${ctx.paths.runs}`].join('\n'));
+      return console.log([`folder  ${ctx.paths.dune}${ctx.paths.inRepo ? ' (in the repo)' : ''}`, `config  ${ctx.paths.config}`, `runs    ${ctx.paths.runs}`].join('\n'));
     case 'init':
       if (!argv.includes('--in-repo')) throw new DuneError('dune init --in-repo moves this repo\'s dune folder into .dune/. Without it, nothing needs setting up.');
       return console.log(initInRepo(ctx));
