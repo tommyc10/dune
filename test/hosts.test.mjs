@@ -52,13 +52,30 @@ test('on Copilot, a preset puts the mechanic on another family, and each agent g
   assert.doesNotMatch(set.out, /same model family/);
   const pilot = fs.readFileSync(path.join(env.COPILOT_HOME, 'agents/dune-pilot.agent.md'), 'utf8');
   assert.match(pilot, /^---\nname: dune-pilot\ndescription: "Dune pilot\./);
-  assert.match(pilot, /\nmodel: \[claude-sonnet-5\.5, "Claude Sonnet 5\.5 \(copilot\)"\]\nmodel-policy: required\n/);
+  assert.match(pilot, /\nmodel: \[claude-sonnet-5\.5, "Claude Sonnet 5\.5 \(copilot\)"\]\ninclude-custom-instructions: true\n/);
+  assert.doesNotMatch(pilot, /model-policy: required/, 'a model the plan lacks must fall back, not refuse to start');
   for (const a of ['threepio', 'owner', 'pilot', 'mechanic']) assert.ok(fs.existsSync(path.join(env.COPILOT_HOME, `agents/dune-${a}.agent.md`)), a);
   assert.equal(fs.existsSync(path.join(env.COPILOT_HOME, 'agents/dune-coder.agent.md')), false, "an agent dune no longer has is removed");
   assert.ok(fs.existsSync(path.join(env.COPILOT_HOME, 'agents/mine.agent.md')), "other agents are left alone");
   const settings = JSON.parse(fs.readFileSync(path.join(env.COPILOT_HOME, 'settings.json'), 'utf8'));
   assert.equal(settings.theme, 'dark');
   assert.equal(settings.subagents.agents['dune-mechanic'].model, 'gpt-5.5');
+});
+
+test('on Copilot without VS Code, presets read the copilot CLI and pick the newest of each family', () => {
+  const env = { ...copilotEnv(), DUNE_VSCODE_STATE: path.join(tmp(), 'missing.vscdb') };
+  const bin = tmp('dune-bin-');
+  const list = ['claude-sonnet-5.5', 'claude-opus-5.5', 'claude-opus-4.8', 'gpt-6.2-sol', 'gpt-5.6-sol', 'gpt-6-luna', 'gpt-5.3-codex', 'gemini-4-neon'];
+  fs.writeFileSync(path.join(bin, 'copilot'), `#!/bin/sh\nprintf '%s\\n' '  \`model\`: AI model to use' ${list.map((m) => `'    - "${m}"'`).join(' ')} '  \`next\`: something else'\n`, { mode: 0o755 });
+  env.PATH = `${bin}:${env.PATH}`;
+  const { repo } = makeRepo();
+  const set = dune(repo, ['models', '--preset=balanced'], undefined, env);
+  assert.equal(set.code, 0, set.out);
+  assert.match(set.out, /owner\s+dune-owner on claude-opus-5\.5/);
+  assert.match(set.out, /pilot\s+dune-pilot on claude-sonnet-5\.5/);
+  assert.match(set.out, /mechanic\s+dune-mechanic on gpt-6\.2-sol/);
+  fs.writeFileSync(path.join(env.COPILOT_HOME, 'settings.json'), JSON.stringify({ model: 'auto' }));
+  assert.match(dune(repo, ['models'], undefined, env).out, /Copilot's model is Auto/);
 });
 
 test('on Claude Code, presets set every agent, and one agent can be overridden', () => {

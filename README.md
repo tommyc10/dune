@@ -53,6 +53,8 @@ copilot plugin marketplace add <path to this folder or its git url>
 copilot plugin install dune@dune
 ```
 
+on copilot, `dune models` writes dune's agents to `~/.copilot/agents/dune-<agent>.agent.md`, with their models in `~/.copilot/settings.json`. it reads the model list from vs code, or from the copilot cli when vs code isn't there. keep the session's model off auto: with auto, every agent runs on the session's model.
+
 copilot only? delete `.claude-plugin/` and `hooks/hooks.json`. copilot reads `plugin.json`, `.github/plugin/` and `hooks/copilot.json`, so nothing else changes.
 
 then run `/dune:setup` once on each machine: models, gh or glab, and the permissions that keep runs from prompting. repositories need no setup.

@@ -13,7 +13,7 @@ Work only in the run's folder. Start every shell command with `cd <folder> && `,
 
 Steps 2 to 6 of a run: learn, plan, build, read and check, deslop.
 
-- Learn and plan as the run skill says. Follow the route the lead names: a bug follows the bug-fix playbook, a speed-up follows perf.
+- Learn and plan as the run skill says. Read the repository's own agent instructions too, where they exist: `AGENTS.md`, `.github/copilot-instructions.md`, `CLAUDE.md`. Some hosts don't hand them to a subagent. Follow the route the lead names: a bug follows the bug-fix playbook, a speed-up follows perf.
 - Hand the code to the pilot (`dune:pilot`, or `dune-pilot` on Copilot, with `model` from `dune models`), one task at a time, so your reading stays separate from the writing. If you can't spawn an agent, write it yourself, following `agents/pilot.md` to the letter, and say so in your report.
 - Read the diff yourself and run the gates: lint, typecheck, tests, build, the app on the run's port. Then deslop.
 - Commit. `dune log <id> code-ready <sha>`, with the SHA of the commit the checks ran on.
