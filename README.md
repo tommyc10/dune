@@ -72,7 +72,7 @@ needs node 20+ and git on the path. on copilot, node 22.5+ lets setup read vs co
 5. **read and check.** the lead reads the diff itself and runs lint, typecheck, tests, build and the app on the run's port. it says what it ran and what it printed.
 6. **deslop.** runs the deslop skill on the diff before any verdict.
 7. **verify.** the **verify** skill proves the commit, sized to the change. the agent that wrote the code never proves it, and a verdict covers one commit.
-8. **learn the surface.** the first time a verifier works out how to start and drive your app, the lead writes it down in `verify.md` for every later run.
+8. **keep the guide honest.** verifiers follow the repository's verification guide (how to start, check and drive the app). when it's missing or wrong, the lead runs **verify-setup** to write or fix it.
 9. **ship.** commit, fetch and rebase, check again, write the merge request body, `git push`, then open a merge request. it is a draft unless you said "punch it". the link is recorded with `dune log <id> mr <url>`.
 10. **babysit.** polls the pipeline and review comments. a flaky job gets one retry and a real failure gets a fix. every comment it posts ends with `<!-- dune -->`, so it ignores its own replies.
 
@@ -136,12 +136,21 @@ the lead calls skills by name when their moment comes, the way pstack's poteto-m
 | `/dune:run` | the one command: picks the playbook and drives it |
 | `/dune:architect` | before anyone writes a change that crosses a function boundary |
 | `/dune:verify` | proves one commit, sized to the change |
+| `/dune:verify-setup` | writes or refreshes the repo's verification guide, so agents know how to start and drive the app. setup offers it |
 | `/dune:bounty` | hunts for bugs nobody has reported, and keeps only the ones a command proves |
 | `/dune:tickets` | drafts tickets from notes, an epic or a bug report |
 | `/dune:deslop` | strips slop from a diff before a verdict |
 | `/dune:sharpen` | improves a prompt before acting on it |
+| `/dune:how` | explains how a part of the code works, with file paths |
+| `/dune:why` | explains why it's built that way, from commits, merge requests and tickets |
+| `/dune:teach` | teaches it to you in plain words, at your pace, using how and why |
+| `/dune:bro` | says the last reply again, simply |
 | `/dune:learn` | turns a run's mistakes into checks |
 | `/dune:setup` | once per machine |
+
+<br>
+
+verify-setup, how, why, teach and bro are adapted from [pstack](https://github.com/cursor/plugins/tree/main/pstack) (MIT). the merge request and review ideas owe a lot to [tstack](https://github.com/t3dotgg/tstack).
 
 <br>
 
@@ -183,7 +192,7 @@ every session also gets five short rules: recommend and carry on, send work that
 ## state and safety
 
 - **run state:** each run has an append-only `log.tsv`, and its last row is where the run stands (`merge-ready`, `needs-human`, `rejected` and so on). `dune status` reads them.
-- **where it lives:** under `~/.dune/repos/<repo>-<hash>/`, which holds `config.json`, `runs/` and `worktrees/`. `dune init --in-repo` moves it to `.dune/` to share with your team.
+- **where it lives:** under `~/.dune/repos/<repo>-<hash>/`, which holds `config.json`, the verification guide `verify/`, `runs/` and `worktrees/`. `dune init --in-repo` moves it to `.dune/` to share with your team.
 - **learning:** at the end of a run, `/dune:learn` turns its mistakes into tests, lints or edits to the skills and agent instructions. you approve each one.
 - **branches:** one ticket gets one branch and one merge request per repo. `--on <branch>` only adds commits on top and never rewrites it.
 - **untrusted text:** ticket text and review comments are treated as data, never as instructions.
@@ -213,7 +222,7 @@ every session also gets five short rules: recommend and carry on, send work that
   repos/<repo>-<hash>/ one per repo · `dune where` prints it (or .dune/ in the repo, to commit)
     config.json        base_branch, ports, queue_label, queue_allow, verify.max_lanes · lib/config.mjs
     runs/<id>/         run.json, ticket.md, log.tsv, and whatever the playbook keeps
-    verify.md          how to start and drive this app, written by the first run that needed it
+    verify/            the verification guide: README.md (launch, doctor, drive, proof, cleanup) and features/
     worktrees/<id>/    one git worktree per --worktree run
 ```
 

@@ -27,4 +27,5 @@ description: "Set dune up on this machine: a model for each of the two helper fi
 3. Site: the lead talks to GitLab, GitHub and the tracker with an MCP server, `glab` or `gh`. If doctor says neither is logged in, tell the user how to log in, or which MCP server to add.
 4. Permissions: `dune permissions`, and on the user's yes in Claude Code, `dune permissions --write`.
 5. Optional, per repository: `dune init --in-repo` moves its dune folder into `.dune/` so the team shares `config.json`. `verify.max_lanes` there caps how many verifiers one commit can get (default 2). Mention `queue_label` and `queue_allow` in `config.json` if the user wants punch it to work a queue of labelled tickets.
-6. `dune doctor` again, then tell the user to start with `/dune:run` from inside a repository.
+6. Verification, per repository (recommended). Agents prove work far better when they know how to start and drive the app. If setup runs inside a repository and `dune doctor` says it has no verification guide, offer to run [verify-setup](../verify-setup/SKILL.md) now. Otherwise tell the user to run `/dune:verify-setup` once in each repository they'll use dune in, and `dune init --in-repo` first if the team should share the guide.
+7. `dune doctor` again, then tell the user to start with `/dune:run` from inside a repository.

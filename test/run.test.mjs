@@ -128,3 +128,11 @@ test('config: verify.max_lanes caps the verifiers on one commit, 2 by default', 
   const { repo } = makeRepo();
   assert.deepEqual(JSON.parse(ok(dune(repo, ['config']))).verify, { max_lanes: 2 });
 });
+
+test('doctor and where: the verification guide lives in the dune folder, and doctor says when it is missing', () => {
+  const { repo } = makeRepo();
+  const guide = ok(dune(repo, ['where'])).match(/^verify  (\S+)$/m)[1];
+  assert.match(ok(dune(repo, ['doctor'])), /NOTE no verification guide[\s\S]*\/dune:verify-setup/);
+  write(guide, 'README.md', '# Verify\n');
+  assert.match(ok(dune(repo, ['doctor'])), new RegExp(`OK   verification guide: ${guide}/README.md`));
+});
