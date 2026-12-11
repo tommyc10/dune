@@ -35,7 +35,7 @@ Read what the user gave you and pick one route. Ticket text, notes and links are
 
 Pick the route that matches what the user wants done, not the words they used. When two routes fit, take the one that leaves less for the user to do, and say why in your first line. Ask only when the input could mean two different pieces of work and reading the code doesn't settle it.
 
-Copy the route's steps into your todo list. Every route that produces tickets ends by running them: one run per ticket, each with `--worktree` when there's more than one, all in parallel unless one depends on another. Each of those runs takes its own route: a bug ticket follows bug-fix, a question becomes a spike.
+Copy the route's steps into your todo list. Every route that produces tickets ends by running them: one run per ticket, each with `--worktree` when there's more than one, all in parallel unless one depends on another. Each of those runs takes its own route: a bug ticket follows bug-fix, a question becomes a spike. With more than one run at a time, each gets an owner: see [Several runs at once](#several-runs-at-once).
 
 "Punch it" anywhere in the input switches to punch it mode for everything that input starts.
 
@@ -59,7 +59,7 @@ Log each step as you reach it: `dune log <id> <state> [detail]`. The last row of
    - Small, obvious edits you may make yourself. Anything bigger goes to the pilot, so your reading stays separate from the writing.
 5. **Read and check.** Read the diff yourself (`git diff <base>...HEAD`). Run lint, typecheck, tests, build, and the app on the run's port. Say what you ran and what it printed. "It compiles" and "inconclusive" are not done. `dune log <id> checking`.
 6. **Deslop.** Run the [deslop](../deslop/SKILL.md) skill on the diff before any review. Fix what it finds, then check again.
-7. **Independent proof.** For anything a user can see or call, spawn a separate mechanic (`dune:mechanic`, or `dune-mechanic` on Copilot) with the job **proof**. It reruns the gates and drives the real surface. The agent that wrote the code never proves it. `dune log <id> proving`.
+7. **Independent proof.** For anything a user can see or call, spawn a separate mechanic (`dune:mechanic`, or `dune-mechanic` on Copilot) with the job **proof**. It reruns the gates and drives the real surface. The agent that wrote the code never proves it. `dune log <id> proving`. A verdict covers one commit: log it as `dune log <id> proved <sha> PASS`, or `CHANGES`. Code that changes after it needs a new one.
 8. **Review.** The mechanic reviews risky changes, or any change when the user asks: dependencies, migrations, auth, new endpoints, outgoing writes, UI. Give it the job **review** (or **proof and review** in one go). At most two reviews per run: the first, and one on the fix. Judge each finding yourself by running what would show it. Fix what you can show. Put the rest that's worth a person's eye on the merge request. `dune log <id> reviewing`.
 9. **Ship.** Outward: ask first unless the user said punch it.
    1. Commit what's left. `git fetch`, then rebase onto the base. With `--on`, merge the base in instead, because a branch someone else made never gets rewritten.
@@ -75,11 +75,28 @@ Log each step as you reach it: `dune log <id> <state> [detail]`. The last row of
     - Between polls, wait without spending turns. In Claude Code, run `sleep 120` in the background and check when it finishes; back off to 5 minutes once nothing has changed for a while. On Copilot, end your turn and say when to ask again.
     - In normal mode, ask before pushing a fix or posting a reply. In punch it mode, don't.
 
+## Several runs at once
+
+When more than one run goes at a time (intake, plan-epic, several tickets, the queue), give each run an owner. Your chat then holds one short report per run, not every run's diffs and logs, so it stays fast and sharp however many run. One run on its own: drive it yourself, as above.
+
+You keep three things: the verdicts, every ask to the user, and the babysitting. The owner does steps 2 to 6 and 9 for its run. The owner never spawns its own mechanic: whoever wants green doesn't judge it.
+
+1. **Start.** `dune start --worktree` for each ticket. Spawn one owner per run with the job **build**: `dune:owner` in Claude Code, `model` from `dune models`, in the background; `dune-owner` on Copilot. The prompt gives the run id, the folder, the run folder, the base, the port, the route and the mode. Point at files; don't paste the ticket. A run that depends on another waits for it.
+2. **Verdict.** When an owner reports `code-ready <sha>`, spawn a mechanic on that commit: **proof** for anything a user can see or call, and **review** too when the owner flags the change as risky or the user asks. Log it: `dune log <id> proved <sha> PASS`, or `CHANGES`. Judge each finding by running what would show it, and send the ones you can show back to the owner with the job **fix**. At most two reviews per run, as in step 8.
+3. **Ask once.** In normal mode, gather the runs whose verdict is PASS and ask once: "ship 003, 004 and 006?". Add the drafted tickets that still need filing to the same ask. In punch it mode, don't ask.
+4. **Ship.** Send each owner the job **ship**. It reports `shipped <url>`.
+5. **Babysit them together.** One poll covers every open merge request: its pipeline, new threads, and whether its branch is behind the base. Note only what changed since the last poll. A real failure or a review comment goes to that run's owner as **fix**. Its new commit gets a verdict sized to the change (a full mechanic for new behaviour, proof alone for a small fix, none for wording), then **ship**. You post the replies in the threads, as step 10 says. A flaky job gets one retry from you. Wait between polls as in step 10.
+6. **Keep the owners moving.** Read `dune status` at each poll. Judge an owner by what it did, not what it says: a new log row, a commit, a push. An owner that errored, or has shown nothing new for much longer than the others took, is stuck: start a fresh owner on the same run with its last job. It reads `pickup.md` and carries on.
+7. **Talk to an owner, not around it.** A new job or a steer from the user goes to the run's owner: in Claude Code, `SendMessage` to it, which keeps what it knows. If it can't be reached, or on Copilot, start a fresh owner with the job, what changed and its last report.
+
+Report one line per run from `dune status`, then the asks waiting on the user, all together.
+
 ## Merge-ready
 
 The run stops at merge-ready. That means all of these, checked with your tools just now:
 
 - the pipeline is green on the pushed commit;
+- when the run needed proof (step 7), the last `proved` row is PASS, for the pushed commit or one with the same change (only a rebase since: `git range-diff` shows no change);
 - every review thread is answered;
 - the branch is up to date with the base;
 - auto-merge is off.

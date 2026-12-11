@@ -48,11 +48,12 @@ test('on Copilot, a preset puts the mechanic on another family, and each agent g
   assert.match(set.out, /pilot\s+dune-pilot on claude-sonnet-5\.5/);
   assert.match(set.out, /mechanic\s+dune-mechanic on gpt-5\.5/);
   assert.match(set.out, /threepio\s+dune-threepio on claude-sonnet-5\.5/);
+  assert.match(set.out, /owner\s+dune-owner on claude-opus/);
   assert.doesNotMatch(set.out, /same model family/);
   const pilot = fs.readFileSync(path.join(env.COPILOT_HOME, 'agents/dune-pilot.agent.md'), 'utf8');
   assert.match(pilot, /^---\nname: dune-pilot\ndescription: "Dune pilot\./);
   assert.match(pilot, /\nmodel: \[claude-sonnet-5\.5, "Claude Sonnet 5\.5 \(copilot\)"\]\nmodel-policy: required\n/);
-  for (const a of ['threepio', 'pilot', 'mechanic']) assert.ok(fs.existsSync(path.join(env.COPILOT_HOME, `agents/dune-${a}.agent.md`)), a);
+  for (const a of ['threepio', 'owner', 'pilot', 'mechanic']) assert.ok(fs.existsSync(path.join(env.COPILOT_HOME, `agents/dune-${a}.agent.md`)), a);
   assert.equal(fs.existsSync(path.join(env.COPILOT_HOME, 'agents/dune-coder.agent.md')), false, "an agent dune no longer has is removed");
   assert.ok(fs.existsSync(path.join(env.COPILOT_HOME, 'agents/mine.agent.md')), "other agents are left alone");
   const settings = JSON.parse(fs.readFileSync(path.join(env.COPILOT_HOME, 'settings.json'), 'utf8'));
@@ -67,6 +68,7 @@ test('on Claude Code, presets set every agent, and one agent can be overridden',
   const lean = dune(repo, ['models', '--preset', 'lean', 'pilot=opus'], undefined, env).out;
   assert.match(lean, /threepio\s+dune:threepio on haiku/);
   assert.match(lean, /pilot\s+dune:pilot on opus/);
+  assert.match(lean, /owner\s+dune:owner on sonnet/);
   assert.equal(dune(repo, ['models', '--preset=huge'], undefined, env).code, 1);
 });
 

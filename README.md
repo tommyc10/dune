@@ -85,11 +85,25 @@ if two fixes fail the same way, the lead assumes a wrong premise, names it and t
 
 <br>
 
+## several runs at once
+
+with more than one run going, the lead gives each run an **owner**, so one chat doesn't fill up with every run's diffs and logs.
+
+- **the owner** does the run's own work: learn, plan, build through the pilot, check, deslop, and ship when told. it reports back in a few lines.
+- **the lead keeps the verdicts.** when an owner reports `code-ready <sha>`, the lead sends a mechanic to that commit. the one who wants green never judges it.
+- **the lead keeps the asks.** it gathers them into one question: "ship 003, 004 and 006?".
+- **the lead babysits every merge request in one poll** and sends failures and review comments back to that run's owner.
+- **a verdict covers one commit.** `dune log <id> proved <sha> PASS`. new code needs a new verdict; a plain rebase keeps it.
+- **a stuck owner gets replaced.** the lead judges owners by their log rows and commits, and a fresh one picks up from `pickup.md`.
+
+<br>
+
 ## the crew
 
 | agent | job |
 |---|---|
 | threepio | drafts tickets from anything: notes, a rough ask, a bug report, an epic, follow-ups from finished work. learns the project's fields and templates; the lead posts and verifies them |
+| owner | carries one run when several run at once: learns, plans, has the pilot build, checks and ships. hands back to the lead for verdicts and asks |
 | pilot | writes the code for one task |
 | mechanic | reviews and independently proves a diff. never edits |
 
