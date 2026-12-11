@@ -26,7 +26,7 @@ The cap is `verify.max_lanes` in `dune config` (default 2). Never spawn more ver
 
 Each lane is a fresh verifier (`dune:verifier` in Claude Code, `dune-verifier` on Copilot), with the job **verify** and its lane in the brief, the commit SHA, and the ticket's acceptance criteria. Spawn every lane of one verdict in one message, in the background.
 
-- **proof.** Rerun the gates the way CI runs them: lint, typecheck, tests, build. Then drive the real surface the ticket is about, on the run's port: the page in a browser, the request with curl, the command in a shell. Check each acceptance criterion from outside the code. When the repository's dune folder has `verify.md` (how to start, check and drive this app), follow it.
+- **proof.** Rerun the gates the way CI runs them: lint, typecheck, tests, build. Then drive the real surface the ticket is about, on the run's port: the page in a browser, the request with curl, the command in a shell. Check each acceptance criterion from outside the code. Follow the repository's verification skill (`dune where` prints it as `verify`, under `.github/skills/`, `.claude/skills/` or `.agents/skills/`) and the feature file the ticket touches. When there's none, or a step in it no longer works, say so in the report: the lead runs [verify-setup](../verify-setup/SKILL.md).
 - **audit.** Read the whole diff and what it touches, not only the changed lines. Look for tests weakened or special-cased to pass, inputs nobody pictured (empty, huge, duplicated, malformed, concurrent), and behaviour the ticket didn't ask for. Swarm only.
 - **hunt.** The bounty skill on the diff: risky changes and swarms.
 - A swarm splits the proof lane by surface when there are several (the web page, the API, the CLI), before adding audit.

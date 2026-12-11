@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 import fs from 'node:fs';
-import { context, contextFor, forge, initInRepo, knownRepos } from '../lib/config.mjs';
+import { context, contextFor, forge, initInRepo, knownRepos, verifySkills } from '../lib/config.mjs';
 import { modelsReport, setModels } from '../lib/models.mjs';
 import { permissionsReport } from '../lib/permissions.mjs';
 import { STATES, clean, log, start, status } from '../lib/run.mjs';
@@ -19,11 +19,11 @@ log, and cleans up. The skills do the rest, and the lead's own tools talk to sit
   dune status                    open runs and where each stands; outside a repo, every repo's
   dune clean <id> [--force]      remove the run's worktree, or switch your checkout back to the base
   dune config                    this repo's config, with defaults filled in
-  dune where                     this repo's dune folder
+  dune where                     this repo's dune folder, and its verification skill
   dune init --in-repo            move this repo's dune folder into .dune/ to share with the team
   dune models [--preset=lean|balanced|max] [slot=model ...] [--from=<text>|-]
                                  the model for each agent on this host
-  dune doctor                    check this machine and repo
+  dune doctor                    check this machine and repo, including its verification skill
   dune permissions [--write]     grant what dune needs so it does not prompt`;
 
 const stdin = () => (process.stdin.isTTY ? '' : fs.readFileSync(0, 'utf8'));
@@ -41,6 +41,8 @@ function doctor() {
   }
   if (ctx) {
     out.push(`OK   dune folder: ${ctx.paths.dune}${ctx.paths.inRepo ? ' (in the repo)' : ''}`);
+    const skills = verifySkills(ctx.root);
+    out.push(skills.length ? `OK   verification skill: ${skills.join(', ')}` : 'NOTE no verification skill in this repository: run /dune:verify-setup so agents know how to start and drive the app.');
     const kind = forge(ctx.root);
     if (kind) {
       const tool = kind === 'github' ? 'gh' : 'glab';
@@ -111,7 +113,7 @@ function main(argv) {
     case 'config':
       return console.log(JSON.stringify(ctx.cfg, null, 2));
     case 'where':
-      return console.log([`folder  ${ctx.paths.dune}${ctx.paths.inRepo ? ' (in the repo)' : ''}`, `config  ${ctx.paths.config}`, `runs    ${ctx.paths.runs}`].join('\n'));
+      return console.log([`folder  ${ctx.paths.dune}${ctx.paths.inRepo ? ' (in the repo)' : ''}`, `config  ${ctx.paths.config}`, `runs    ${ctx.paths.runs}`, `verify  ${verifySkills(ctx.root).join(', ') || 'none yet: /dune:verify-setup writes one'}`].join('\n'));
     case 'init':
       if (!argv.includes('--in-repo')) throw new DuneError('dune init --in-repo moves this repo\'s dune folder into .dune/. Without it, nothing needs setting up.');
       return console.log(initInRepo(ctx));

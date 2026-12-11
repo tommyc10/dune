@@ -84,7 +84,7 @@ test('init --in-repo: config moves into .dune/ to share with the team', () => {
 
   assert.match(ok(dune(repo, ['init', '--in-repo'])), /Moved config\.json/);
   assert.match(read(repo, '.dune/config.json'), /base_branch/);
-  assert.equal(read(repo, '.dune/.gitignore'), 'runs/\nworktrees/\n');
+  assert.equal(read(repo, '.dune/.gitignore'), 'runs/\nworktrees/\ntickets/\n');
   assert.match(ok(dune(repo, ['where'])), new RegExp(`folder  ${repo}/.dune \\(in the repo\\)`));
   assert.equal(fs.existsSync(before), false);
 
@@ -127,4 +127,15 @@ test('start: two different tickets with the same title get two runs', () => {
 test('config: verify.max_lanes caps the verifiers on one commit, 2 by default', () => {
   const { repo } = makeRepo();
   assert.deepEqual(JSON.parse(ok(dune(repo, ['config']))).verify, { max_lanes: 2 });
+});
+
+test('doctor and where: the verification skill is a project skill in the repo, found in any host\'s skill folder', () => {
+  const { repo } = makeRepo();
+  assert.match(ok(dune(repo, ['where'])), /^verify  none yet: \/dune:verify-setup writes one$/m);
+  assert.match(ok(dune(repo, ['doctor'])), /NOTE no verification skill[\s\S]*\/dune:verify-setup/);
+  write(repo, '.claude/skills/other/SKILL.md', '---\nname: other\n---\n');
+  write(repo, '.github/skills/verify-calc/SKILL.md', '---\nname: verify-calc\n---\n');
+  const skill = path.join(repo, '.github/skills/verify-calc/SKILL.md');
+  assert.match(ok(dune(repo, ['where'])), new RegExp(`^verify  ${skill}$`, 'm'));
+  assert.match(ok(dune(repo, ['doctor'])), new RegExp(`OK   verification skill: ${skill}`));
 });

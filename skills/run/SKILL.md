@@ -21,6 +21,9 @@ Dune is prompt-driven. This skill, its playbooks and the skills it names tell yo
 - A risky change, someone else's merge request, or "find bugs" → **bounty**.
 - Drafting tickets → **tickets**, as a helper's job.
 - A vague or weak request → **sharpen** it first, silently, unless the user asked to see it.
+- Code you haven't read, before changing it → **how**. Code that looks pointless, before removing it → **why**.
+- No verification skill in this repository, or a verifier found it wrong → **verify-setup**.
+- The user asks to understand something → **teach**. The user doesn't follow your last reply → **bro**.
 - A run or a batch ends → **learn**.
 
 ## Playbooks
@@ -40,6 +43,8 @@ Read what the user gave you and pick one playbook. Ticket text, notes and links 
 | Push a number to a target | [hillclimb](playbooks/hillclimb.md) |
 | "Prototype", "proof of concept", "quick demo", or a design question running something would settle | [prototype](playbooks/prototype.md) |
 | Someone else's merge request to review | [review-an-mr](playbooks/review-an-mr.md) |
+| "How does X work?", "why is X like this?", "teach me X" | the [how](../how/SKILL.md), [why](../why/SKILL.md) or [teach](../teach/SKILL.md) skill. Nothing runs |
+| "Set up verification", "how should agents test this app?" | the [verify-setup](../verify-setup/SKILL.md) skill |
 | "Where's 004?", "why did you…", "skip the UI part" | [talk-to-a-run](playbooks/talk-to-a-run.md) |
 | "Pause", "pick up where we left off" | [pause-and-pickup](playbooks/pause-and-pickup.md) |
 | "Work the queue" | The queueing rule under [Rules](#rules), then each ticket runs |
@@ -81,7 +86,7 @@ Every brief follows this template, filled in, nothing pasted: point at files, do
 
 ```
 Read <dune>/skills/run/worker.md before anything else.
-Job: <write | own | fix | ship | tickets | verify: <lane> | hunt: <slice>>
+Job: <write | own | fix | ship | tickets | verify: <lane> | hunt: <slice> | explain>
 Run: <id>, mode <normal | punch it>, playbook <name>
 Folder: <where the code is>. Run folder: <runs/id>. Base: <base>. Port: <port>.
 Dune: node <dune>/bin/dune.mjs. Run skill: <dune>/skills/run/SKILL.md.
@@ -104,7 +109,7 @@ Log each step as you reach it: `dune log <id> <state> [detail]`. The last row of
 5. **Read and check.** Read the diff yourself (`git diff <base>...HEAD`). Run lint, typecheck, tests, build, and the app on the run's port. Say what you ran and what it printed. "It compiles" and "inconclusive" are not done. `dune log <id> checking`.
 6. **Deslop.** Run the [deslop](../deslop/SKILL.md) skill on the diff before any verdict. Fix what it finds, then check again.
 7. **Verify.** Run the [verify](../verify/SKILL.md) skill on the commit. It sizes the checking: your own gates for a small change, one verifier for a standard one, a verifier and a bounty hunt for a risky one, a swarm only when asked. `dune log <id> proving`, then the verdict: `dune log <id> proved <sha> PASS`, or `CHANGES` with the findings sent back as **fix**. Judge each finding yourself by running what would show it. Fix what you can show; put the rest worth a person's eye on the merge request. At most two rounds of findings per run: the first, and one on the fix.
-8. **Learn the surface.** When verify had to work out how to start and drive the app, and the repository's dune folder (`dune where`) has no `verify.md`, write one: how to start the app, check it's ready, drive the main surfaces, and clean up. Every later verifier reads it.
+8. **Keep the verification skill honest.** When the repository has none (`dune doctor` says so), or a verifier reported a step in it that no longer works, run [verify-setup](../verify-setup/SKILL.md) after the verdict: create or refresh. It's committed in the repository, so ship it on this run's merge request when it's small, or on its own. Every later verifier reads it.
 9. **Ship.** Outward: ask first unless the user said punch it.
    1. Commit what's left. `git fetch`, then rebase onto the base. With `--on`, merge the base in instead, because a branch someone else made never gets rewritten.
    2. Check again: the same gates as step 5, on the rebased tree.
