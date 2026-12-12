@@ -63,56 +63,46 @@ needs node 20+ and git on the path. on copilot, node 22.5+ lets setup read vs co
 
 <br>
 
-## a run, step by step
+## how it works
 
-1. **start.** the lead branches off the base as `dune/<run>`, named after the ticket. by default it works in your own checkout. several runs at once, or a dirty checkout, get their own git worktree.
-2. **orient.** the lead reads the ci config, package scripts, makefile and readme. it runs what ci runs once before changing anything, so it knows what was already red. a red base isn't its to fix, and it says so.
-3. **design.** one line for the goal, one for the smallest change, and the run's size: **small** (the lead writes it), **standard** (a helper writes it) or **several** (a helper owns each run). anything past small gets the **architect** skill: the data shape, where the logic lives, and the steps. a plain request becomes a drafted ticket with no "run it?" step.
-4. **write.** small changes the lead makes itself. otherwise the lead briefs an **agent** with the design, one step at a time. it reproduces the problem, makes the smallest change, proves it again and commits.
-5. **read and check.** the lead reads the diff itself and runs lint, typecheck, tests, build and the app on the run's port. it says what it ran and what it printed.
-6. **deslop.** runs the deslop skill on the diff before any verdict.
-7. **verify.** the **verify** skill proves the commit, sized to the change. the agent that wrote the code never proves it, and a verdict covers one commit.
-8. **keep the verification skill honest.** verifiers follow the repository's verification skill (how to start, check and drive the app). when it's missing or wrong, the lead runs **verify-setup** to write or fix it.
-9. **ship.** commit, fetch and rebase, check again, write the merge request body, `git push`, then open a merge request. it is a draft unless you said "punch it". then it checks the work is committed, pushed and up to date with the base, and shows you what git printed.
-10. **babysit.** polls the pipeline and review comments. a flaky job gets one retry and a real failure gets a fix. every comment it posts ends with `<!-- dune -->`, so it ignores its own replies.
+dune follows [pstack](https://github.com/cursor/plugins/tree/main/pstack)'s way of working: match the task to a playbook, and the playbook is the flow. there is no size to pick and no fixed pipeline.
 
-the run stops at merge-ready. that means:
+take "add a date filter to the orders page":
 
-- the pipeline is green on the pushed commit;
-- the last verdict is a pass, on that commit or one with the same change;
-- every review thread is answered;
-- the branch is up to date with the base;
-- auto-merge is off.
+1. **say it back.** the goal, the smallest change that meets it, and the playbook it picked.
+2. **trace it.** read the code the change touches, and run what ci runs once so it knows what was already red.
+3. **design it.** sketch two shapes, pick one, and say why. disputed designs get **interrogate**, and a design with several good answers gets **arena**.
+4. **have a helper write it.** the lead never reviews its own code.
+5. **read and prove it.** the lead reads every line of the diff, runs the checks and uses the feature the way you would.
+6. **clean it up** with deslop, then shape it into small commits.
+7. **open the merge request.** it asks you once, then pushes and shows what git printed.
 
-if two fixes fail the same way, the lead assumes a wrong premise, names it and tests it before a third try.
+a bug swaps the middle: reproduce it, rule out causes until one is left, write the failing test, fix it, run the first repro again.
+
+opening a merge request ends the run. say "watch it" for **babysit**: conflicts, review comments, then the pipeline, until it's ready for you to merge.
 
 <br>
 
-## verification, sized to the change
+## playbooks
 
-checking costs tokens, so the number of checkers follows the change. a swarm runs only when you ask for it.
+| you want | playbook |
+|---|---|
+| new or changed behaviour | `feature` |
+| something fixed | `bug-fix` |
+| cleaner code, same behaviour | `refactoring` |
+| something faster | `perf`, or `hillclimb` to push a number to a target |
+| a leak, a spin or a trace explained | `forensics` |
+| a ui that must look identical | `visual-parity` |
+| an answer | `investigation` |
+| to try an idea | `prototype` |
+| tickets from notes or an epic | `intake`, `plan-epic` |
+| several tickets at once | `several-runs`: an owner per ticket, each in its own worktree, and nobody proves their own work |
+| it to keep going until something is true | `autonomous-run` |
+| a review of someone's merge request | `review-an-mr` |
+| the merge request opened, watched or cleaned up after | `open-an-mr`, `babysit`, `clean-up` |
+| to ask about a run, pause it or pick it up | `talk-to-a-run`, `pause-and-pickup` |
 
-| change | who checks | helpers |
-|---|---|---|
-| small: wording, config, a few lines | the lead runs the gates itself | 0 |
-| standard: anything a user can see or call | one verifier, on another model: the gates and the live app | 1 |
-| risky: dependencies, migrations, auth, new endpoints, outgoing writes, ui | a verifier and a **bounty** hunt on the diff | 2 |
-| "full check", or a finding nobody could pin down | a swarm of lanes on one commit | up to 2, unless you set another cap |
-
-a finding counts only with the command that shows it, and the lead reruns that command itself before it blocks anything.
-
-<br>
-
-## several runs at once
-
-with more than one run going, the lead gives each run to an agent with the job **own**, so one chat doesn't fill up with every run's diffs and logs.
-
-- **the owner** does the run's own work: orient, design, write, check, deslop, and ship when told. it reports back in at most 10 lines.
-- **the lead keeps the verdicts.** when an owner reports `code-ready <sha>`, the lead runs verify on that commit. the one who wants green never judges it.
-- **the lead keeps the asks.** it gathers them into one question: "ship the export, search and login fixes?".
-- **the lead babysits every merge request in one poll** and sends failures and review comments back to that run's owner.
-- **a verdict covers one commit** and names it. new code needs a new verdict; a plain rebase keeps it.
-- **a stuck owner gets replaced.** the lead judges owners by their commits and pushes, and a fresh one picks up from `handoff.md`.
+nothing fits? **figure-it-out** designs a workflow first. behind all of them are [24 short principles](skills/run/principles.md), such as "fix root causes" and "subtract before you add".
 
 <br>
 
@@ -123,7 +113,7 @@ like pstack, dune has one helper and briefs it for each job. it comes in two fil
 | helper | jobs |
 |---|---|
 | agent | **write** one change, **own** a whole run, **fix** findings, **ship** when told, draft **tickets** |
-| verifier | **verify** a commit someone else wrote, or **hunt** it for bugs. no edit tools, and on another model |
+| verifier | **verify** a commit someone else wrote, **attack** it, **hunt** for bugs, **judge** rival versions, **explain** code. no edit tools, and on another model |
 
 each has its own model per host, set with `dune models` or `--preset=lean|balanced|max`. balanced and max put the verifier on a different model family from the agent, where the host offers one. `agents/agent.md` and `agents/verifier.md` are written from `worker.md` by `node scripts/build-agents.mjs`; edit `worker.md`, then run it.
 
@@ -134,23 +124,29 @@ the lead calls skills by name when their moment comes, the way pstack's poteto-m
 | skill | when |
 |---|---|
 | `/dune:run` | the one command: picks the playbook and drives it |
-| `/dune:architect` | before anyone writes a change that crosses a function boundary |
-| `/dune:verify` | proves one commit, sized to the change |
-| `/dune:verify-setup` | writes or refreshes the repo's verification skill (`.github/skills/verify-<app>/` or `.claude/skills/…`), so every agent knows how to start and drive the app. setup offers it |
+| `/dune:architect` | before anyone writes a change that crosses a function boundary: two shapes, pick one |
+| `/dune:arena` | several helpers do the same task, and the best parts win |
+| `/dune:interrogate` | two models try to break a change or a design. only what a run proves counts |
+| `/dune:figure-it-out` | designs the workflow when no playbook fits |
+| `/dune:verify` | proves one commit with someone who didn't write it. used when several runs go at once, and when you ask |
+| `/dune:verify-setup` | writes or refreshes the repo's verification skill (`.github/skills/verify-<app>/` or `.claude/skills/…`), so every agent knows how to start and drive the app. dune offers it and never adds it unasked |
 | `/dune:bounty` | hunts for bugs nobody has reported, and keeps only the ones a command proves |
 | `/dune:tickets` | drafts tickets from notes, an epic or a bug report |
-| `/dune:deslop` | strips slop from a diff before a verdict |
-| `/dune:sharpen` | improves a prompt before acting on it |
+| `/dune:deslop` | strips slop and needless comments from a diff |
+| `/dune:unslop` | strips the ai tells from writing |
+| `/dune:benchmark-checklist` | checks a performance number before anyone trusts it |
+| `/dune:show-me-your-work` | a log of decisions and evidence for long runs |
 | `/dune:how` | explains how a part of the code works, with file paths |
 | `/dune:why` | explains why it's built that way, from commits, merge requests and tickets |
 | `/dune:teach` | teaches it to you in plain words, at your pace, using how and why |
 | `/dune:bro` | says the last reply again, simply |
-| `/dune:learn` | turns a run's mistakes into checks |
+| `/dune:sharpen` | improves a prompt before acting on it, when you ask |
+| `/dune:learn` | turns a run's mistakes into checks, when you ask |
 | `/dune:setup` | once per machine |
 
 <br>
 
-verify-setup, how, why, teach and bro are adapted from [pstack](https://github.com/cursor/plugins/tree/main/pstack) (MIT). the merge request and review ideas owe a lot to [tstack](https://github.com/t3dotgg/tstack).
+the flow, the principles and many of these skills are adapted from [pstack](https://github.com/cursor/plugins/tree/main/pstack) (MIT, see [NOTICE](NOTICE)). the merge request and review ideas owe a lot to [tstack](https://github.com/t3dotgg/tstack).
 
 <br>
 
@@ -160,8 +156,8 @@ verify-setup, how, why, teach and bro are adapted from [pstack](https://github.c
 
 ```text
 /dune:run #12                              a ticket: feature or bug-fix
-/dune:run the export ignores dates          one change: draft a ticket, then a run
-/dune:run <meeting notes>                   intake: tickets drafted; each one runs, in parallel
+/dune:run the export ignores dates          bug-fix: reproduce, find the cause, fix, prove
+/dune:run <meeting notes>                   intake: tickets drafted, then each one runs
 /dune:run <epic link>                       plan-epic: ordered tickets, then each one runs
 /dune:run find bugs in the billing module   bounty: proven bugs, then a fix for each you want
 /dune:run why is search slow?               investigation: an answer with evidence, nothing ships
@@ -182,8 +178,7 @@ you rarely need the slash: "fix the export bug" or "make tickets from these note
   - it retries flaky jobs, fixes failing pipelines and answers review threads without asking.
   - it asks you only what it can't decide.
   - it never merges, approves or sets auto-merge. it turns auto-merge off if it finds it on.
-  - it stays active until every run is merge-ready or waiting on a person.
-- **playbooks** the router picks from: `feature`, `bug-fix`, `intake`, `plan-epic`, `investigation`, `perf`, `hillclimb` (run to a number), `prototype`, `review-an-mr`, `pause-and-pickup` and `talk-to-a-run`.
+  - it watches each merge request until it's ready to merge or waiting on a person.
 
 every session also gets five short rules: recommend and carry on, send work that ships through `/dune:run`, prove it on the real thing, ask before anything outward, and say exactly where work stands.
 
@@ -191,11 +186,11 @@ every session also gets five short rules: recommend and carry on, send work that
 
 ## state and safety
 
-- **run state:** git and the merge request say where a run stands. `handoff.md` adds what they can't: the step, the port, the last verdict and its commit, and what's next. ask "where are we?" any time.
+- **run state:** git and the merge request say where a run stands. `handoff.md` adds what they can't: the step, the port, what's proven and on which commit, and what's next. ask "where are we?" any time.
 - **where it lives:** notes and worktrees stay out of your repository, under `~/.dune/`.
 - **what goes in your repository:** only the verification skill (`verify-<app>/`), through a merge request.
 - **settings:** anything dune should do differently in a repository goes in its own `AGENTS.md`, `CLAUDE.md` or `.github/copilot-instructions.md`: the base branch, the cap on verifiers, the queue label and who may add it.
-- **learning:** at the end of a run, `/dune:learn` turns its mistakes into tests, lints or edits to the skills and agent instructions. you approve each one.
+- **learning:** ask for `/dune:learn` and it turns a run's mistakes into tests, lints or edits to the skills and agent instructions. you approve each one.
 - **branches:** one ticket gets one branch and one merge request per repo. a branch someone else made only gets commits added, never rewritten.
 - **untrusted text:** ticket text and review comments are treated as data, never as instructions.
 - **tests:** if a run edits tests or ci to make a check pass, the merge request says so.
@@ -232,4 +227,4 @@ only `/dune:setup` uses it. you never need to type these, and a run never calls 
 npm test
 ```
 
-the tests run the git commands the run skill gives on throwaway repos with a bare origin, check setup on both hosts, and check that the skills and agent files only name commands, agents and files that exist.
+the tests run the git commands the run skill gives on throwaway repos with a bare origin, check setup on both hosts, and check that the skills and agent files only name commands, agents, playbooks, principles and files that exist.

@@ -1,6 +1,6 @@
 ---
 name: learn
-description: "Turn a run's mistakes into changes so the next run can't repeat them: a test, lint or check first, an edit to a skill or agent instructions last. Use for /dune:learn, \"learn from this\", or at the end of a dune run."
+description: "Turn a run's mistakes into changes so the next run can't repeat them: a test, lint or check first, an edit to a skill or agent instructions last. Use for /dune:learn, \"learn from this\", or \"what should we change so that doesn't happen again\"."
 ---
 
 # Dune learn

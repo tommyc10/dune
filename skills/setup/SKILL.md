@@ -8,7 +8,7 @@ description: "Set dune up on this machine: a model for each of the two helper fi
 `dune` means `node <dune>/bin/dune.mjs`, where `<dune>` is two folders above this skill's folder. Only setup uses this command; a run needs just git and your own tools. Setup writes only to `~/.dune/` and the host's settings, never into a repository.
 
 1. `dune doctor`. Show what it found.
-2. Models: dune's one helper comes in two files, **agent** (writes) and **verifier** (proves and hunts), and each has its own model per host. `dune models` shows them. On Copilot, first get the plan's model list:
+2. Models: dune's one helper comes in two files, **agent** (writes) and **verifier** (checks what someone else wrote), and each has its own model per host. `dune models` shows them. On Copilot, first get the plan's model list:
    1. `dune models`. If it lists the models this plan offers (it reads VS Code's model picker), go on to the preset.
    2. If not (the Copilot CLI, or VS Code connected to a remote machine), ask Copilot itself: call your subagent tool once with the model `dune-list-models` and a one-line task. No model has that name, so the call fails before anything runs, and the error lists the plan's models. Pass the whole error text: `dune models --from=- <<'EOF'`, then the text, then `EOF`.
    3. Only if that fails too, ask the user to paste the model picker's list (`/model` in the CLI), in any shape, and pass it the same way.

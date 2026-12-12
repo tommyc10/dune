@@ -1,6 +1,6 @@
 ---
 name: verify-setup
-description: "Write, or bring up to date, this repository's verification skill: how an agent starts the app, checks it's ready, drives each feature the way a user does, captures proof and cleans up. It's saved in the repository as a project skill, so every agent finds it, in or out of a dune run. Use for /dune:verify-setup, \"set up verification\", \"how should agents test this app\", from /dune:setup, or when a dune run had to work out how to drive the app."
+description: "Write, or bring up to date, this repository's verification skill: how an agent starts the app, checks it's ready, drives each feature the way a user does, captures proof and cleans up. It's saved in the repository as a project skill, so every agent finds it, in or out of a dune run. Use for /dune:verify-setup, \"set up verification\", \"how should agents test this app\", or when the user accepts the offer from /dune:setup or a dune run."
 ---
 
 # Dune verify-setup

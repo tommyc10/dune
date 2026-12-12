@@ -45,3 +45,28 @@ test('every skill has a name matching its folder and a description', () => {
 test('only setup calls the dune CLI: a run needs git and the lead\'s own tools', () => {
   for (const file of docs.filter((f) => f !== 'README.md' && !f.startsWith('skills/setup/'))) assert.doesNotMatch(fs.readFileSync(path.join(ROOT, file), 'utf8'), /dune\.mjs/, file);
 });
+
+const runSkill = fs.readFileSync(path.join(ROOT, 'skills/run/SKILL.md'), 'utf8');
+
+test('the run skill routes to every playbook', () => {
+  for (const file of fs.readdirSync(path.join(ROOT, 'skills/run/playbooks'))) assert.ok(runSkill.includes(`](playbooks/${file})`), file);
+});
+
+test('every principle the run skill lists has a section, and every section is listed', () => {
+  const list = runSkill.slice(runSkill.indexOf('## Principles'), runSkill.indexOf('## Autonomy'));
+  const listed = [...list.matchAll(/^- \*\*(.+)\.\*\*/gm)].map((m) => m[1]);
+  const sections = [...fs.readFileSync(path.join(ROOT, 'skills/run/principles.md'), 'utf8').matchAll(/^## (.+)$/gm)].map((m) => m[1]);
+  assert.equal(listed.length, 24);
+  assert.deepEqual(listed.sort(), sections.sort());
+});
+
+test('every job the brief offers is one the helper knows', () => {
+  const worker = fs.readFileSync(path.join(ROOT, 'skills/run/worker.md'), 'utf8');
+  const jobs = runSkill.match(/^Job: <(.+)>$/m)[1].split(' | ').map((j) => j.replace(/:.*/, ''));
+  for (const job of jobs) assert.match(worker, new RegExp(`^- \\*\\*${job}\\*\\*:`, 'm'), job);
+});
+
+test('every skill the run skill triggers exists', () => {
+  const triggers = runSkill.slice(runSkill.indexOf('## Non-negotiables'), runSkill.indexOf('## Principles'));
+  for (const [, name] of triggers.matchAll(/→ \*\*([a-z-]+)\*\*/g)) assert.ok(fs.existsSync(path.join(ROOT, 'skills', name, 'SKILL.md')), name);
+});

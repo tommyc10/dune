@@ -1,6 +1,6 @@
 {
   "name": "dune",
-  "version": "0.12.0",
+  "version": "0.13.0",
   "private": true,
   "type": "module",
   "description": "A prompt-driven lead and its crew: a ticket goes in, a merge request ready to merge comes out, a person merges. A run is a git branch, a merge request and a short handoff note.",

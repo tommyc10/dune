@@ -1,6 +1,6 @@
 ---
 name: bounty
-description: "Hunt for bugs nobody has reported, and keep only the ones a command proves. Fixes nothing. Use for /dune:bounty, \"find bugs in X\", \"bug hunt\", before a release, on a risky diff as the verify skill's hunt lane, or on someone else's merge request."
+description: "Hunt for bugs nobody has reported, and keep only the ones a command proves. Fixes nothing. Use for /dune:bounty, \"find bugs in X\", \"bug hunt\", or before a release. To attack a change someone just made, use interrogate."
 ---
 
 # Dune bounty
@@ -12,7 +12,7 @@ Open a todo list with the four phases before spawning anything.
 ## 1. Frame
 
 - **Scope:** a path, a feature, a diff (`git diff <base>...<sha>`) or a merge request. Name the commit SHA you hunt on.
-- **Budget:** how many hunters (default 2, at most the [verify](../verify/SKILL.md) skill's cap when the hunt is a verify lane, at most 4 otherwise) and a time limit. Say both in your first line.
+- **Budget:** how many hunters (default 2, at most 4) and a time limit. Say both in your first line.
 - **Slices:** split the scope so hunters don't overlap: by area (one module, endpoint or screen each) or by kind of bug:
   - bad input: empty, huge, duplicated, malformed, unicode, negative, missing fields;
   - error paths: what happens when the network, the disk or a dependency fails;
@@ -46,4 +46,4 @@ Hunters want to find bugs, so they don't judge their own. For each claimed bug, 
 2. Suspicions, one line each, and why they didn't count.
 3. Coverage: each slice, and how much of it was hunted. A slice nobody finished is a gap, never "no bugs".
 
-Then hand off. As a verify lane, the lead sends the proven bugs to the writer with the job **fix**. On its own, offer to turn them into tickets through [intake](../run/playbooks/intake.md), each of which then runs through [bug-fix](../run/playbooks/bug-fix.md). Filing tickets is outward: ask first unless the user said punch it.
+Then offer to turn them into tickets through [intake](../run/playbooks/intake.md), each of which then runs through [bug-fix](../run/playbooks/bug-fix.md). Filing tickets is outward: ask first unless the user said punch it.

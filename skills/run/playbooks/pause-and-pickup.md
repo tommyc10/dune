@@ -15,5 +15,5 @@ When agents own the runs, tell each to hand back. Each updates its own `handoff.
 1. Find the run: `git branch --list 'dune/*'`, `git worktree list`, and the folders in `~/.dune/notes/<repo>/`. When the user didn't name one and several are open, list them and take the one worked on last.
 2. Read `handoff.md`, then check it against what's really there: `git log` and `git status` in the run's folder, and whether the branch is pushed. Uncommitted changes in a run's folder are the last session's work: read them and keep what's good. When the note and git disagree, believe git. Without a note, the branch, its diff and the ticket tell you the goal.
 3. If there's a merge request, read it, its pipeline and new threads with your tools. Things may have moved.
-4. Run the gates once, so you know the code is where the note says.
+4. Trust the trail: don't redo finished work. Run the checks once, so you know the code is where the note says.
 5. Say in one line where it stands, then carry on from the next step. Squash `wip:` commits before you ship, on your own branch only.
