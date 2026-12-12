@@ -1,10 +1,13 @@
 # Bug fix
 
-Every line that ships traces to evidence. A change that "might help" is a guess, and guesses don't ship.
+**You own the cause. Plan, review, prove.** Every line that ships traces to evidence. A change that "might help" is a guess, and a guess gets reverted.
 
-1. Reproduce it yourself on the surface where it was reported: the request, the page, the command. If it won't reproduce, tighten the conditions or add logging until it does. Ask the user only when you can name why you can't reach it.
-2. Find the cause. List the candidate explanations, then rule them out with evidence, cheapest test first. Confirm the mechanism before you plan the fix.
-3. Write a check that fails because of the bug: a test, or a command that exits non-zero. Run it on the base and keep the failing output.
-4. Give an agent the job **write**: the smallest fix that removes the cause, with the cause and the failing check in its brief. A one-line fix you can see whole, make yourself.
-5. Verify on the same surface as step 1: the original repro now passes, and so does the check. Then the rest of the run: read and check, deslop, [verify](../../verify/SKILL.md) sized to the change, ship.
-6. The merge request says what was broken, the root cause, and the failing-then-passing output.
+1. Start the run. Reproduce the bug yourself where it was reported: the page, the request, the command. If it won't reproduce, tighten the conditions or add logging until it does. Ask the user only when you can name why you can't reach it.
+2. Find the cause. List what it could be, then run the test that rules out the most, and repeat until one is left. Ask [why](../../why/SKILL.md) the code is like that, in case an earlier change broke it. Confirm how it breaks with evidence from a run before you plan a fix.
+3. Plan the smallest fix that removes the cause. Run [architect](../../architect/SKILL.md) if it crosses a function boundary.
+4. Give an agent the job **write**, with the cause, the files and the repro. When a cheap local test can show the bug, the failing test comes first, in its own commit, and then the fix. When a test would need heavy setup or mocks, use the repro command as the check and say so.
+5. Read the diff. Run the original repro again on the same surface: it passes now. Then run the rest of the checks. A passing unit test alone doesn't show the bug is gone.
+6. Look for the same mistake elsewhere. Fix it here when it's the same cause, and note it when it isn't.
+7. [Open the merge request](open-an-mr.md).
+
+**Reply:** what was broken, the root cause, the fix, and the repro's output failing and then passing, as it printed.

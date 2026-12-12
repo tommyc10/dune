@@ -1,20 +1,18 @@
 ---
 name: bounty
-description: "Hunt for bugs nobody has reported, and keep only the ones a command proves. Fixes nothing. Use for /dune:bounty, \"find bugs in X\", \"bug hunt\", before a release, on a risky diff as the verify skill's hunt lane, or on someone else's merge request."
+description: "Hunt for bugs nobody has reported, and keep only the ones a command proves. Fixes nothing. Use for /dune:bounty, \"find bugs in X\", \"bug hunt\", or before a release. To attack a change someone just made, use interrogate."
 ---
 
 # Dune bounty
 
 A bounty pays only for proof. A bug counts when a command fails on the current commit and shows expected against actual. Anything less is a suspicion, and suspicions are reported apart.
 
-`dune` means `node <dune>/bin/dune.mjs`, where `<dune>` is two folders above this skill's folder.
-
 Open a todo list with the four phases before spawning anything.
 
 ## 1. Frame
 
 - **Scope:** a path, a feature, a diff (`git diff <base>...<sha>`) or a merge request. Name the commit SHA you hunt on.
-- **Budget:** how many hunters (default 2, at most `verify.max_lanes` from `dune config` when the hunt is a verify lane, at most 4 otherwise) and a time limit. Say both in your first line.
+- **Budget:** how many hunters (default 2, at most 4) and a time limit. Say both in your first line.
 - **Slices:** split the scope so hunters don't overlap: by area (one module, endpoint or screen each) or by kind of bug:
   - bad input: empty, huge, duplicated, malformed, unicode, negative, missing fields;
   - error paths: what happens when the network, the disk or a dependency fails;
@@ -23,7 +21,7 @@ Open a todo list with the four phases before spawning anything.
   - data: migrations, defaults, nulls, time zones, rounding.
   Pick the kinds that fit the scope. A diff that adds an endpoint gets input and auth; a migration gets data.
 
-Outside a run, hunt in a worktree so nothing touches the user's checkout: `dune start --worktree - <<'EOF'` with a ticket titled `Bounty: <scope>`.
+Outside a run, hunt in a worktree so nothing touches the user's checkout: `git worktree add --detach ~/.dune/worktrees/<repo>/bounty-<scope> <sha>`. Remove it when the hunt ends.
 
 ## 2. Hunt
 
@@ -48,4 +46,4 @@ Hunters want to find bugs, so they don't judge their own. For each claimed bug, 
 2. Suspicions, one line each, and why they didn't count.
 3. Coverage: each slice, and how much of it was hunted. A slice nobody finished is a gap, never "no bugs".
 
-Then hand off. As a verify lane, the lead sends the proven bugs to the writer with the job **fix**. On its own, offer to turn them into tickets through [intake](../run/playbooks/intake.md), each of which then runs through [bug-fix](../run/playbooks/bug-fix.md). Filing tickets is outward: ask first unless the user said punch it.
+Then offer to turn them into tickets through [intake](../run/playbooks/intake.md), each of which then runs through [bug-fix](../run/playbooks/bug-fix.md). Filing tickets is outward: ask first unless the user said punch it.

@@ -1,10 +1,14 @@
 # Perf
 
-Faster, proven by a number that moved more than its noise.
+**You own the numbers.** Measure first. Reading the code is not a measurement.
 
-1. Name the metric and how it's measured: one command that prints it (latency of a request, time of a job, memory at peak), on fixed input. Write the command into `runs/<id>/bench.md`.
-2. Baseline: run it at least five times on the base. Record the median and the spread. A change smaller than the spread is noise.
-3. Profile before you guess: a profiler, a trace, query plans, timings around the suspect code. Name the hot spot and how much of the total it takes.
-4. Give an agent the job **write**: one change aimed at that hot spot, with the bench command under **Done when**.
-5. Measure the same way, same input, same machine. Record it in `bench.md`. Keep the change only if it beats the noise, and only if the tests still pass. Otherwise revert it and go back to step 3.
-6. Ship as a normal run. The merge request has the before and after table, how many runs each, and what the profile showed.
+1. Start the run. Write one command that prints the metric on fixed input, and keep it in `bench.md` in the run's notes folder. Take the baseline with it, and vet it with [benchmark-checklist](../../benchmark-checklist/SKILL.md).
+2. Profile to find the hot spot and its share of the total: a profiler, a trace, a query plan.
+3. Pick the cheapest idea that reaches the target, in this order: don't do the work, do it once, do it less often, do it later, do it in the background, do it in parallel, do it faster.
+4. Give an agent the job **write**: one change aimed at that hot spot, with the bench command under **Done when**. Run [architect](../../architect/SKILL.md) first if it crosses a function boundary.
+5. Read the diff and measure the same way. Keep the change only if it beats the noise and the tests still pass. Otherwise revert it and go back to step 2.
+6. [Open the merge request](open-an-mr.md), with the before and after numbers.
+
+To keep pushing a number over many tries, use [hillclimb](hillclimb.md).
+
+**Reply:** the number before, after and the difference, how many runs, what limited it, and where the results are.

@@ -1,13 +1,11 @@
 ---
 name: verify-setup
-description: "Write, or bring up to date, this repository's verification skill: how an agent starts the app, checks it's ready, drives each feature the way a user does, captures proof and cleans up. It's saved in the repository as a project skill, so every agent finds it, in or out of a dune run. Use for /dune:verify-setup, \"set up verification\", \"how should agents test this app\", from /dune:setup, or when a dune run had to work out how to drive the app."
+description: "Write, or bring up to date, this repository's verification skill: how an agent starts the app, checks it's ready, drives each feature the way a user does, captures proof and cleans up. It's saved in the repository as a project skill, so every agent finds it, in or out of a dune run. Use for /dune:verify-setup, \"set up verification\", \"how should agents test this app\", or when the user accepts the offer from /dune:setup or a dune run."
 ---
 
 # Dune verify-setup
 
 A verifier that has to work out how to start and drive the app on every run is slow, and it proves the wrong thing when it guesses. This skill writes that knowledge down once, as a **verification skill** saved in the repository, and keeps it honest. Dune's verifiers read it before driving anything, and because it's a normal project skill, so does any Copilot or Claude chat in the repository.
-
-`dune` means `node <dune>/bin/dune.mjs`, where `<dune>` is two folders above this skill's folder. `dune where` prints the verification skill's path once one exists.
 
 ## Where it goes
 
@@ -37,7 +35,7 @@ Answer these from the code. Ask the user only what you can't observe, such as a 
 - **Run:** how does it start locally? Prefer the repository's own command (package scripts, Makefile, README, docker compose). Note ports, environment variables, seed data and login.
 - **Drive:** how can an agent use it? The repository's own end-to-end tests and scripts first. Then a generic way: a browser through Playwright for a web app, `curl` for an API, a shell for a CLI, a short script for a library.
 - **Proof:** what evidence can be captured? Screenshots, accessibility snapshots, response bodies, command output and exit codes, rows in a database, files written, logs.
-- **Isolation:** can two copies run side by side (ports, data folders)? Dune gives each run its own port. If the app can't take one, say so in the skill: refusing to drive a shared instance beats corrupting someone's data.
+- **Isolation:** can two copies run side by side (ports, data folders)? Dune gives each run in a batch its own port. If the app can't take one, say so in the skill: refusing to drive a shared instance beats corrupting someone's data.
 
 If the base doesn't build or start as it is, fix that first or report exactly what's broken. A skill written against a broken base teaches the wrong steps. When something irrelevant blocks startup (a sample config, an empty static folder), the skill may create it, marked as verification scaffolding, and remove it at cleanup.
 
@@ -48,7 +46,7 @@ Frontmatter first, or no host will load it: `name: verify-<app>` and a `descript
 - **Launch:** the exact command that starts the app for verification from an empty data folder, with migrations and seed data, on a given port. How to tell it's ready: a log line or a health URL. Ready means usable, not just that a process answers: a database can pass its health check while its seed scripts still run. For a short-lived CLI, launch means build or install once, then a fresh shell per drive.
 - **Doctor:** one read-only check that answers "is this instance worth driving?": the process is up, it's this checkout's build, the port is ours, login works.
 - **Drive:** the general way to use the app, with real selectors, routes and commands from this repository, not examples. Prefer stable handles (roles and names, test ids, route paths, command names) over positions on screen.
-- **Proof:** what to capture and where it goes, under `/tmp/dune-proof/<run id>/`. Use the real user path, not a test-only endpoint or an internal setter. Capture the action and the state it leads to, not just the final screen. Check side effects (rows, files, messages sent) as well as what's visible. Mocks only where production already isolates the outside system. A "dry run" or test mode gets checked for what it really skips, by watching files, the network and git, not trusted by its name.
+- **Proof:** what to capture and where it goes, under `/tmp/dune-proof/<run>/`. Use the real user path, not a test-only endpoint or an internal setter. Capture the action and the state it leads to, not just the final screen. Check side effects (rows, files, messages sent) as well as what's visible. Mocks only where production already isolates the outside system. A "dry run" or test mode gets checked for what it really skips, by watching files, the network and git, not trusted by its name.
 - **Cleanup:** how to stop what the verifier started. Stop what you started, by the process id you recorded, never by process name. Proof survives cleanup.
 - **Features:** one line per feature file, linked.
 

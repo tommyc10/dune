@@ -1,11 +1,18 @@
 # Feature
 
-New or changed behaviour, built from a named data shape. You own the design and the verdict; a helper writes it.
+**You own the design. Plan, review, prove.** A helper writes the code.
 
-1. Start and orient: steps 1 and 2 of the run.
-2. Trace the code the change touches: where the data comes from, who calls what, what exists to reuse.
-3. Design. Small: one line for the change. Otherwise run [architect](../../architect/SKILL.md): the data shape, the owning module, and the steps, each ending in a check. Mark which steps can be written in parallel.
-4. Give an agent the job **write**, with the design under **Start from**: one step at a time, or one agent per independent step when they touch different files. A one-line change you can see whole, make yourself.
-5. Read and check, then deslop: steps 5 and 6 of the run.
-6. [Verify](../../verify/SKILL.md), sized by the change. A change that touches dependencies, migrations, auth, new endpoints, outgoing writes or UI is risky, and gets a bounty hunt on the diff too.
-7. Ship and babysit: steps 9 and 10 of the run. The merge request says what changed, the design in a few lines, and how it was verified.
+1. Start the run: its branch, folder and notes. Run what CI runs once, before you change anything, so you know what was already red.
+2. Trace the code the change touches: where the data comes from, who calls it, what already exists to reuse.
+3. Run [architect](../../architect/SKILL.md) for the shape. For a new interaction or a design with no precedent here, [prototype](prototype.md) first.
+4. Plan the work as four todo items. One that doesn't apply keeps its line with `n/a` and the reason:
+   - **What has to come first.** Anything everything else waits for.
+   - **What can go in parallel.** Different files or layers. Shared files go one after another.
+   - **What is shared.** Split it if you can.
+   - **The fewest pieces that are safe.** If one helper is best, say why.
+5. Give an agent the job **write**, with the data shape, the owning module, the files and how it's proven. When several shapes could be right, run [arena](../../arena/SKILL.md) instead. A fix round goes to a fresh agent.
+6. Read every line of the diff. Run the checks CI runs, then use the feature the way its user would: the page in a browser, the request with curl, the command in a shell. Follow the repository's verification skill (`verify-<app>`) when it has one. Inconclusive is not a pass.
+7. If the design is disputed, or you have a doubt you can't settle, run [interrogate](../../interrogate/SKILL.md).
+8. Order the work into small commits that each pass their check, then [open the merge request](open-an-mr.md).
+
+**Reply:** what you built, what you chose and why, how you proved it, and what's still open.
