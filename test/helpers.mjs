@@ -51,17 +51,3 @@ export function dune(cwd, args, input, env = ENV) {
   const r = spawnSync('node', [BIN, ...args], { cwd, input, encoding: 'utf8', env });
   return { code: r.status, out: r.stdout + r.stderr };
 }
-
-export const ok = (res) => {
-  if (res.code !== 0) throw new Error(res.out);
-  return res.out;
-};
-
-// Starts a run for "add a subtract function" and returns its id and run folder.
-export function startRun(repo, flags = []) {
-  const out = ok(dune(repo, ['start', ...flags, '-'], '# Add a subtract function\n\nsubtract(a, b) returns a - b.\n'));
-  const id = out.match(/^(\S+): started/)[1];
-  const dir = out.match(/^code +(\S+)/m)[1];
-  const runDir = out.match(/^run +(\S+)/m)[1];
-  return { id, dir, runDir, out };
-}

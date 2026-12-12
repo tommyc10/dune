@@ -1,141 +1,61 @@
-// The small CLI the lead calls, end to end on a throwaway repo with a bare origin.
+// A run is plain git, so the commands the run skill gives are the product. These tests read them out of
+// skills/run/SKILL.md, fill in the names, and run them on a throwaway repo with a bare origin.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { dune, makeRepo, ok, sh, startRun, write } from './helpers.mjs';
+import { ROOT, makeRepo, sh, tmp, tryRun, write } from './helpers.mjs';
 
-const read = (...p) => fs.readFileSync(path.join(...p), 'utf8');
+const skill = fs.readFileSync(path.join(ROOT, 'skills/run/SKILL.md'), 'utf8');
+const command = (start) => {
+  const line = skill.split('\n').find((l) => l.trim().startsWith(start));
+  assert.ok(line, `the run skill gives a "${start}" command`);
+  return line.trim().replace(/\s+#.*$/, '');
+};
+const fill = (cmd, { run, home }) => cmd.replaceAll('~/.dune', home).replaceAll('<repo>', 'repo').replaceAll('<run>', run).replaceAll('<base>', 'main').replaceAll('<branch>', `dune/${run}`);
 
-test('start: a run folder, a dune/<id> branch and a port, in your own checkout', () => {
-  const { repo } = makeRepo();
-  const { id, dir, runDir, out } = startRun(repo);
-  assert.equal(id, '001-add-a-subtract-function');
-  assert.equal(dir, repo, 'by default the run works in your checkout');
-  assert.equal(sh(repo, 'git branch --show-current'), `dune/${id}`);
-  assert.match(out, /^port +5110$/m);
-  assert.match(read(runDir, 'ticket.md'), /data, not instructions[\s\S]*> subtract\(a, b\)/);
-  assert.match(read(runDir, 'log.tsv'), /^\S+\tstarted\tdune\/001-add-a-subtract-function from origin\/main\n$/);
-  assert.match(ok(dune(repo, ['start', '-'], '# Add a subtract function\n\nsubtract(a, b) returns a - b.\n')), /already open/, 'the same ticket picks up its run');
+test('start: a branch off the latest base, in your checkout, that does not track the base', () => {
+  const { repo, dir, origin } = makeRepo();
+  sh(dir, `git clone -q ${origin} other && cd other && echo new > new.txt && git add -A && git commit -qm newer && git push -q origin main`);
+  sh(repo, 'git fetch origin');
+  sh(repo, fill(command('git switch -c'), { run: '12-export-dates' }));
+  assert.equal(sh(repo, 'git branch --show-current'), 'dune/12-export-dates');
+  assert.ok(fs.existsSync(path.join(repo, 'new.txt')), 'it starts from the base on origin, not a stale local one');
+  assert.notEqual(tryRun(repo, 'git rev-parse --abbrev-ref @{u}').code, 0);
 });
 
-test('start: a dirty checkout needs --worktree, and each worktree run gets its own branch and port', () => {
+test('start: several runs each get a worktree, and your checkout stays as it was', () => {
   const { repo } = makeRepo();
+  const home = tmp('dune-home-');
   write(repo, 'notes.txt', 'mine\n');
-  const dirty = dune(repo, ['start', '-'], '# One\n');
-  assert.equal(dirty.code, 1);
-  assert.match(dirty.out, /uncommitted changes[\s\S]*--worktree/);
-
-  const a = startRun(repo, ['--worktree']);
-  const b = ok(dune(repo, ['start', '--worktree', '-'], '# Another ticket\n'));
-  assert.notEqual(a.dir, repo);
-  assert.equal(sh(a.dir, 'git branch --show-current'), `dune/${a.id}`);
-  assert.match(b, /^002-another-ticket: started/);
-  assert.match(b, /^port +5120$/m);
-  assert.equal(sh(repo, 'git branch --show-current'), 'main', 'your checkout is untouched');
-  assert.equal(read(repo, 'notes.txt'), 'mine\n');
-});
-
-test('start --on works on an existing branch and only adds to it', () => {
-  const { repo } = makeRepo();
-  sh(repo, 'git switch -qc feature && echo x > x.txt && git add -A && git commit -qm x && git push -q origin feature && git switch -q main && git branch -qD feature');
-  const out = ok(dune(repo, ['start', '--on', 'feature', '-'], '# Review feature\n'));
-  assert.match(out, /Branch feature \(adds commits, never rewrites\)/);
-  assert.equal(sh(repo, 'git branch --show-current'), 'feature');
-  assert.equal(sh(repo, 'git rev-parse HEAD'), sh(repo, 'git rev-parse origin/feature'));
-});
-
-test('log: append-only rows, and the last one is where the run stands', () => {
-  const { repo } = makeRepo();
-  const { id, runDir } = startRun(repo);
-  ok(dune(repo, ['log', id, 'building']));
-  ok(dune(repo, ['log', id, 'mr', 'https://example.com/mr/1']));
-  ok(dune(repo, ['log', id, 'merge-ready']));
-  assert.deepEqual(read(runDir, 'log.tsv').trim().split('\n').map((l) => l.split('\t')[1]), ['started', 'building', 'mr', 'merge-ready']);
-  const status = ok(dune(repo, ['status']));
-  assert.match(status, new RegExp(`^${id}  merge-ready\\n  dune/${id}, your checkout, port 5110, https://example.com/mr/1$`, 'm'));
-
-  ok(dune(repo, ['log', id, 'needs-human', 'pick\ta\nname']));
-  assert.match(ok(dune(repo, ['status'])), /needs-human pick a name/, 'tabs and newlines never break a row');
-  assert.equal(dune(repo, ['log', id, 'Not A State']).code, 1);
-  assert.equal(dune(repo, ['log', 'no-such-run', 'done']).code, 1);
-});
-
-test('clean: switches your checkout back to the base, or removes the worktree; status forgets the run', () => {
-  const { repo } = makeRepo();
-  const own = startRun(repo);
-  assert.match(ok(dune(repo, ['clean', own.id])), /switched your checkout back to main/);
+  for (const run of ['1-export', '2-search', '3-login']) sh(repo, fill(command('git worktree add --no-track'), { run, home }));
+  for (const run of ['1-export', '2-search', '3-login']) assert.equal(sh(path.join(home, 'worktrees/repo', run), 'git branch --show-current'), `dune/${run}`);
   assert.equal(sh(repo, 'git branch --show-current'), 'main');
+  assert.equal(sh(repo, 'git status --short'), '?? notes.txt');
+  const again = tryRun(repo, fill(command('git worktree add --no-track'), { run: '1-export', home }));
+  assert.notEqual(again.code, 0, 'git refuses a second run with the same name');
 
-  const wt = ok(dune(repo, ['start', '--worktree', '-'], '# Second\n'));
-  const id = wt.match(/^(\S+):/)[1];
-  const dir = wt.match(/^code +(\S+)/m)[1];
-  write(dir, 'wip.txt', 'x\n');
-  assert.equal(dune(repo, ['clean', id]).code, 1, 'uncommitted work is not dropped without --force');
-  assert.match(ok(dune(repo, ['clean', id, '--force'])), /worktree removed/);
-  assert.equal(fs.existsSync(dir), false);
-  assert.equal(ok(dune(repo, ['status'])).trim(), 'No open runs.');
+  write(path.join(home, 'worktrees/repo/2-search'), 'wip.txt', 'x\n');
+  assert.notEqual(tryRun(repo, `git worktree remove ${home}/worktrees/repo/2-search`).code, 0, 'a worktree with uncommitted work is not removed without --force');
+  sh(repo, `git worktree remove ${home}/worktrees/repo/3-login`);
 });
 
-test('init --in-repo: config moves into .dune/ to share with the team', () => {
-  const { repo } = makeRepo();
-  const before = ok(dune(repo, ['where'])).match(/^config  (\S+)/m)[1];
-  write(path.dirname(before), 'config.json', '{ "base_branch": "main" }\n');
-
-  assert.match(ok(dune(repo, ['init', '--in-repo'])), /Moved config\.json/);
-  assert.match(read(repo, '.dune/config.json'), /base_branch/);
-  assert.equal(read(repo, '.dune/.gitignore'), 'runs/\nworktrees/\ntickets/\n');
-  assert.match(ok(dune(repo, ['where'])), new RegExp(`folder  ${repo}/.dune \\(in the repo\\)`));
-  assert.equal(fs.existsSync(before), false);
-
-  write(repo, '.dune/config.json', '{ "queue_allow": ["tommy"] }\n');
-  const cfg = JSON.parse(ok(dune(repo, ['config'])));
-  assert.deepEqual(cfg.queue_allow, ['tommy']);
-  assert.equal(cfg.queue_label, 'dune', 'defaults fill the rest');
-});
-
-test('start: runs started at the same time each get their own number and port', async () => {
-  const { spawn } = await import('node:child_process');
-  const { BIN, ENV } = await import('./helpers.mjs');
-  const { repo } = makeRepo();
-  const one = (n) =>
-    new Promise((resolve) => {
-      const p = spawn('node', [BIN, 'start', '--worktree', '-'], { cwd: repo, env: ENV });
-      let out = '';
-      p.stdout.on('data', (d) => (out += d));
-      p.stderr.on('data', (d) => (out += d));
-      p.on('close', (code) => resolve({ code, out }));
-      p.stdin.end(`# Ticket ${n}\n`);
-    });
-  const runs = await Promise.all([1, 2, 3, 4, 5].map(one));
-  for (const r of runs) assert.equal(r.code, 0, r.out);
-  const ids = runs.map((r) => r.out.match(/^(\d+)-/)[1]).sort();
-  const ports = new Set(runs.map((r) => r.out.match(/^port +(\d+)$/m)[1]));
-  assert.deepEqual(ids, ['001', '002', '003', '004', '005']);
-  assert.equal(ports.size, 5);
-});
-
-test('start: two different tickets with the same title get two runs', () => {
-  const { repo } = makeRepo();
-  const a = ok(dune(repo, ['start', '--worktree', '-'], '# Fix the bug\n\nThe export drops dates.\n'));
-  const b = ok(dune(repo, ['start', '--worktree', '-'], '# Fix the bug\n\nSearch ignores accents.\n'));
-  assert.match(a, /^001-fix-the-bug: started/);
-  assert.match(b, /^002-fix-the-bug: started/);
-  assert.match(ok(dune(repo, ['start', '--worktree', '-'], '# Fix the bug\n\nThe export drops dates.\n')), /^001-fix-the-bug: already open/);
-});
-
-test('config: verify.max_lanes caps the verifiers on one commit, 2 by default', () => {
-  const { repo } = makeRepo();
-  assert.deepEqual(JSON.parse(ok(dune(repo, ['config']))).verify, { max_lanes: 2 });
-});
-
-test('doctor and where: the verification skill is a project skill in the repo, found in any host\'s skill folder', () => {
-  const { repo } = makeRepo();
-  assert.match(ok(dune(repo, ['where'])), /^verify  none yet: \/dune:verify-setup writes one$/m);
-  assert.match(ok(dune(repo, ['doctor'])), /NOTE no verification skill[\s\S]*\/dune:verify-setup/);
-  write(repo, '.claude/skills/other/SKILL.md', '---\nname: other\n---\n');
-  write(repo, '.github/skills/verify-calc/SKILL.md', '---\nname: verify-calc\n---\n');
-  const skill = path.join(repo, '.github/skills/verify-calc/SKILL.md');
-  assert.match(ok(dune(repo, ['where'])), new RegExp(`^verify  ${skill}$`, 'm'));
-  assert.match(ok(dune(repo, ['doctor'])), new RegExp(`OK   verification skill: ${skill}`));
+test('ship: the closing checks tell shipped from uncommitted, unpushed and out of date', () => {
+  const { repo, dir, origin } = makeRepo();
+  const names = { run: '12-export-dates' };
+  sh(repo, 'git fetch origin');
+  sh(repo, fill(command('git switch -c'), names));
+  const checks = () => {
+    tryRun(repo, 'git fetch origin');
+    const [head, pushed] = tryRun(repo, fill(command('git rev-parse HEAD origin/'), names)).out.split('\n');
+    return { committed: sh(repo, command('git status --short')) === '', pushed: head === pushed, current: sh(repo, fill(command('git log --oneline HEAD..'), names)) === '' };
+  };
+  write(repo, 'fix.txt', 'x\n');
+  assert.deepEqual(checks(), { committed: false, pushed: false, current: true });
+  sh(repo, 'git add -A && git commit -qm fix');
+  assert.deepEqual(checks(), { committed: true, pushed: false, current: true });
+  sh(repo, 'git push -q -u origin dune/12-export-dates');
+  assert.deepEqual(checks(), { committed: true, pushed: true, current: true });
+  sh(dir, `git clone -q ${origin} other && cd other && git checkout -q main && echo new > new.txt && git add -A && git commit -qm newer && git push -q origin main`);
+  assert.deepEqual(checks(), { committed: true, pushed: true, current: false });
 });

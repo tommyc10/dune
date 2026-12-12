@@ -13,7 +13,7 @@ const usage = dune(tmp(), ['help']).out;
 const COMMANDS = [...usage.matchAll(/^ {2}dune (\w+)/gm)].map((m) => m[1]);
 
 test('every dune command the docs name is a real one', () => {
-  assert.ok(COMMANDS.includes('start') && COMMANDS.includes('log'));
+  assert.deepEqual(COMMANDS, ['doctor', 'models', 'permissions']);
   for (const file of docs) {
     for (const [, cmd] of fs.readFileSync(path.join(ROOT, file), 'utf8').matchAll(/`dune (\w[\w-]*)/g)) assert.ok(COMMANDS.includes(cmd), `${file} names \`dune ${cmd}\``);
   }
@@ -40,4 +40,8 @@ test('every skill has a name matching its folder and a description', () => {
     const text = fs.readFileSync(path.join(ROOT, 'skills', dir, 'SKILL.md'), 'utf8');
     assert.match(text, new RegExp(`^---\\nname: ${dir}\\ndescription: ".+"\\n---\\n`), dir);
   }
+});
+
+test('only setup calls the dune CLI: a run needs git and the lead\'s own tools', () => {
+  for (const file of docs.filter((f) => f !== 'README.md' && !f.startsWith('skills/setup/'))) assert.doesNotMatch(fs.readFileSync(path.join(ROOT, file), 'utf8'), /dune\.mjs/, file);
 });

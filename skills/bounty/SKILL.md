@@ -7,14 +7,12 @@ description: "Hunt for bugs nobody has reported, and keep only the ones a comman
 
 A bounty pays only for proof. A bug counts when a command fails on the current commit and shows expected against actual. Anything less is a suspicion, and suspicions are reported apart.
 
-`dune` means `node <dune>/bin/dune.mjs`, where `<dune>` is two folders above this skill's folder.
-
 Open a todo list with the four phases before spawning anything.
 
 ## 1. Frame
 
 - **Scope:** a path, a feature, a diff (`git diff <base>...<sha>`) or a merge request. Name the commit SHA you hunt on.
-- **Budget:** how many hunters (default 2, at most `verify.max_lanes` from `dune config` when the hunt is a verify lane, at most 4 otherwise) and a time limit. Say both in your first line.
+- **Budget:** how many hunters (default 2, at most the [verify](../verify/SKILL.md) skill's cap when the hunt is a verify lane, at most 4 otherwise) and a time limit. Say both in your first line.
 - **Slices:** split the scope so hunters don't overlap: by area (one module, endpoint or screen each) or by kind of bug:
   - bad input: empty, huge, duplicated, malformed, unicode, negative, missing fields;
   - error paths: what happens when the network, the disk or a dependency fails;
@@ -23,7 +21,7 @@ Open a todo list with the four phases before spawning anything.
   - data: migrations, defaults, nulls, time zones, rounding.
   Pick the kinds that fit the scope. A diff that adds an endpoint gets input and auth; a migration gets data.
 
-Outside a run, hunt in a worktree so nothing touches the user's checkout: `dune start --worktree - <<'EOF'` with a ticket titled `Bounty: <scope>`.
+Outside a run, hunt in a worktree so nothing touches the user's checkout: `git worktree add --detach ~/.dune/worktrees/<repo>/bounty-<scope> <sha>`. Remove it when the hunt ends.
 
 ## 2. Hunt
 

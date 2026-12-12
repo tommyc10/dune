@@ -5,7 +5,7 @@ description: "Set dune up on this machine: a model for each of the two helper fi
 
 # Dune setup
 
-`dune` means `node <dune>/bin/dune.mjs`, where `<dune>` is two folders above this skill's folder. Setup writes only to `~/.dune/` and the host's settings, never into a repository.
+`dune` means `node <dune>/bin/dune.mjs`, where `<dune>` is two folders above this skill's folder. Only setup uses this command; a run needs just git and your own tools. Setup writes only to `~/.dune/` and the host's settings, never into a repository.
 
 1. `dune doctor`. Show what it found.
 2. Models: dune's one helper comes in two files, **agent** (writes) and **verifier** (proves and hunts), and each has its own model per host. `dune models` shows them. On Copilot, first get the plan's model list:
@@ -26,6 +26,6 @@ description: "Set dune up on this machine: a model for each of the two helper fi
    - After `dune models`, restart the Copilot CLI or VS Code chat so they load the new agent files.
 3. Site: the lead talks to GitLab, GitHub and the tracker with an MCP server, `glab` or `gh`. If doctor says neither is logged in, tell the user how to log in, or which MCP server to add.
 4. Permissions: `dune permissions`, and on the user's yes in Claude Code, `dune permissions --write`.
-5. Optional, per repository: `dune init --in-repo` moves its dune folder into `.dune/` so the team shares `config.json`. `verify.max_lanes` there caps how many verifiers one commit can get (default 2). Mention `queue_label` and `queue_allow` in `config.json` if the user wants punch it to work a queue of labelled tickets.
+5. Optional, per repository: anything dune should do differently there goes in the repository's own agent instructions (`AGENTS.md`, `CLAUDE.md` or `.github/copilot-instructions.md`), which the team already shares: a base branch that isn't the default, another cap on verifiers per commit, or, to let punch it work a queue, the label and who may add it.
 6. Verification, per repository (recommended). Agents prove work far better when they know how to start and drive the app. If setup runs inside a repository and `dune doctor` says it has no verification skill, offer to run [verify-setup](../verify-setup/SKILL.md) now. Otherwise tell the user to run `/dune:verify-setup` once in each repository they'll use dune in. It saves a project skill in the repository, which the team shares through a merge request.
 7. `dune doctor` again, then tell the user to start with `/dune:run` from inside a repository.

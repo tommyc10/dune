@@ -1,26 +1,9 @@
 #!/usr/bin/env node
-// SessionStart hook, for Claude Code and Copilot alike. Every session gets dune's working rules. Where
-// dune has run it also says where the dune CLI is. On Copilot it keeps dune's agent files in step
-// with `dune models`. A hook must never break a session, so every failure exits 0 and says nothing.
-import fs from 'node:fs';
-import path from 'node:path';
-import { fileURLToPath } from 'node:url';
-
-const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
-const BIN = path.join(ROOT, 'bin', 'dune.mjs');
+// SessionStart hook, for Claude Code and Copilot alike. Every session gets dune's working rules. In Claude
+// Code it also names the model for each helper, which the lead passes when it spawns one. On Copilot the
+// model is in dune's agent files, and the hook keeps those in step with `dune models`. A hook must never
+// break a session, so a failure is never reported.
 const copilot = Boolean(process.env.COPILOT_PLUGIN_ROOT || process.env.COPILOT_CLI || process.argv[2] === 'copilot');
-
-// Dune is in use here when this repository has a dune folder, in the repository or in ~/.dune/repos/,
-// or when this folder holds repositories dune has run in.
-async function inUse(dir) {
-  const { findRoot, knownRepos, paths } = await import('../lib/config.mjs');
-  const here = path.resolve(dir);
-  try {
-    return fs.existsSync(paths(findRoot(here)).dune);
-  } catch {
-    return knownRepos().some((r) => r.startsWith(here + path.sep));
-  }
-}
 
 // How to work in every session, dune run or not. Rules about talking can only be asked for, so they stay few.
 const RULES = [
@@ -32,21 +15,14 @@ const RULES = [
   '- Say exactly where work stands: the branch, the commit SHA and the merge request link. Write plain, short replies.',
 ].join('\n');
 
+// A broken models.json loses the models line, not the rules.
+let helpers = '';
 try {
-  let event = {};
-  try {
-    event = JSON.parse(fs.readFileSync(0, 'utf8') || '{}');
-  } catch {}
-  if (copilot) {
-    process.env.DUNE_HOST ??= 'copilot';
-    const { agentName } = await import('../lib/models.mjs');
-    agentName('agent');
-  }
-  const here = (await inUse(event.cwd ?? process.cwd()))
-    ? `\n\nDune runs here (a ticket in, a merge request ready to merge out). Its CLI is \`node "${BIN}"\`; the run skill says how to use it.`
-    : '';
-  const text = RULES + here;
-  const out = copilot ? { additionalContext: text } : { hookSpecificOutput: { hookEventName: 'SessionStart', additionalContext: text } };
-  process.stdout.write(JSON.stringify(out) + '\n');
+  if (copilot) process.env.DUNE_HOST ??= 'copilot';
+  const { AGENTS, agentName, models } = await import('../lib/models.mjs');
+  const names = AGENTS.map((a) => `${agentName(a)} on ${models()[a]}`);
+  if (!copilot) helpers = `\n- Dune's helpers: ${names.join(', ')}.`;
 } catch {}
-process.exit(0);
+
+const additionalContext = RULES + helpers;
+process.stdout.write(JSON.stringify(copilot ? { additionalContext } : { hookSpecificOutput: { hookEventName: 'SessionStart', additionalContext } }) + '\n');

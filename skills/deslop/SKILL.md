@@ -1,6 +1,6 @@
 ---
 name: deslop
-description: "Strip the slop from a diff before review: comments that restate code, defensive code for things that can't happen, dodged types, dead code and needless layers. Behaviour stays the same. Use for /dune:deslop, \"deslop this\", or as step 6 of a dune run."
+description: "Strip the slop from a diff before review: comments that restate code, defensive code for things that can't happen, dodged types, dead code and needless layers. Behaviour stays the same. Use for /dune:deslop, \"deslop this\", or as the deslop step of a dune run."
 ---
 
 # Dune deslop

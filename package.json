@@ -1,9 +1,9 @@
 {
   "name": "dune",
-  "version": "0.11.0",
+  "version": "0.12.0",
   "private": true,
   "type": "module",
-  "description": "A prompt-driven lead and its crew: a ticket goes in, a merge request ready to merge comes out, a person merges. The CLI only makes the run folder, branch and port, keeps the log, and cleans up.",
+  "description": "A prompt-driven lead and its crew: a ticket goes in, a merge request ready to merge comes out, a person merges. A run is a git branch, a merge request and a short handoff note.",
   "bin": { "dune": "bin/dune.mjs" },
   "scripts": { "test": "node --test test/*.test.mjs" },
   "engines": { "node": ">=20" },

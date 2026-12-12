@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.12.0
+
+A run is now plain git: a branch, a merge request and a short handoff note. The commands that tracked runs are gone.
+
+- **Removed:** `dune start`, `log`, `status`, `clean`, `config`, `where` and `init`. The CLI keeps `doctor`, `models` and `permissions`, and only setup uses it.
+- **Branches and worktrees** are made with git. A run is named after its ticket (`dune/123-export-dates`), and several at once get worktrees under `~/.dune/worktrees/<repo>/`.
+- **Where a run stands** comes from git and the merge request. `~/.dune/notes/<repo>/<run>/handoff.md` holds the rest, and a new session picks up from it.
+- **"Shipped" needs proof.** The lead runs three git checks (committed, pushed, up to date with the base) and quotes what they printed.
+- **Small changes are lighter:** branch, fix, prove it, ship. No worktree or notes.
+- **Settings** that were in `config.json` (base branch, verifier cap, queue label and who may add it) now go in the repository's own agent instructions.
+- **The session hook** names the model for each helper in Claude Code, so a run never calls the CLI.
+- **Fixed, by removal:** `dune log` accepted any state, and a PASS on a commit that doesn't exist. `dune start` crashed on malformed ticket comments after switching your branch.
+
+**Before you update:** finish open runs or write down where they are. 0.12 doesn't read the old run folders under `~/.dune/repos/` or a repository's `.dune/`. Copy any settings you need, then delete them. Run `/dune:setup` again for the new permissions.
+
 ## 0.11.0
 
 Skills that help agents prove work and help people understand code.

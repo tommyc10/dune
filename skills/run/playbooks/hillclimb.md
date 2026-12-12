@@ -2,7 +2,7 @@
 
 Run to a number: a score, a pass count, a size, a time. Climb one step at a time and keep only steps that go up.
 
-1. Get from the user, or the ticket, three things: the command that prints the number, which way is better, and the target. Write them at the top of `runs/<id>/climb.tsv`.
+1. Get from the user, or the ticket, three things: the command that prints the number, which way is better, and the target. Write them at the top of `climb.tsv` in the run's notes folder.
 2. Run the command on the base. That's row 0.
 3. Each step: one idea, one change, through an agent with the job **write**, or yourself if it's small. Run the command. Append a row to `climb.tsv`: the step, the idea, the number, kept or reverted.
 4. Keep the change (commit it) only if the number moved the right way and the tests still pass. Otherwise revert it.

@@ -113,16 +113,27 @@ test('the helper agent files are written from skills/run/worker.md', async () =>
   assert.match(helperAgentText('verifier'), /\ndisallowedTools: Edit, Write, NotebookEdit\n/);
 });
 
-test('the session hook gives every session the rules, and the CLI where dune has run', () => {
-  const hook = path.join(ROOT, 'hooks/session.mjs');
+test('the session hook gives every session the rules, and Claude Code the model for each helper', () => {
+  const run = (args, env) => JSON.parse(spawnSync('node', [path.join(ROOT, 'hooks/session.mjs'), ...args], { input: '{}', cwd: tmp(), env, encoding: 'utf8' }).stdout);
+  const env = { ...ENV, DUNE_HOME: tmp('dune-home-') };
+  const claude = run([], env).hookSpecificOutput.additionalContext;
+  assert.match(claude, /^Dune rules for this session/);
+  assert.match(claude, /Dune's helpers: dune:agent on sonnet, dune:verifier on opus\./);
+  fs.writeFileSync(path.join(env.DUNE_HOME, 'models.json'), 'not json');
+  assert.match(run([], env).hookSpecificOutput.additionalContext, /^Dune rules for this session/, 'a broken models.json never costs the rules');
+  const onCopilot = run(['copilot'], copilotEnv()).additionalContext;
+  assert.match(onCopilot, /Dune rules/);
+  assert.doesNotMatch(onCopilot, /Dune's helpers/, "Copilot reads the model from dune's agent files");
+});
+
+test("doctor finds the verification skill in any host's skill folder, and works outside a repository", () => {
   const { repo } = makeRepo();
-  dune(repo, ['start', '-'], '# A ticket\n');
-  const run = (args, cwd, env = ENV) => JSON.parse(spawnSync('node', [hook, ...args], { input: JSON.stringify({ cwd }), env, encoding: 'utf8' }).stdout);
-  assert.match(run([], repo).hookSpecificOutput.additionalContext, new RegExp(`node "${BIN.replace(/[.*+?^${}()|[\]\\/]/g, '\\$&')}"`));
-  const elsewhere = run([], tmp()).hookSpecificOutput.additionalContext;
-  assert.match(elsewhere, /Dune rules for this session/);
-  assert.doesNotMatch(elsewhere, /Dune runs here/);
-  assert.match(run(['copilot'], repo, copilotEnv()).additionalContext, /Dune rules/);
+  assert.match(dune(repo, ['doctor']).out, /NOTE no verification skill[\s\S]*\/dune:verify-setup/);
+  const skill = path.join(repo, '.github/skills/verify-calc/SKILL.md');
+  fs.mkdirSync(path.dirname(skill), { recursive: true });
+  fs.writeFileSync(skill, '---\nname: verify-calc\n---\n');
+  assert.match(dune(repo, ['doctor']).out, new RegExp(`OK   verification skill: ${skill}`));
+  assert.match(dune(tmp(), ['doctor']).out, /Not inside a git repository/);
 });
 
 test('dune permissions --write grants Claude Code what dune needs, keeping other settings', () => {

@@ -18,4 +18,4 @@ Answer each of these from the code, citing the files you read. Keep each to a fe
 
 When two shapes both look right and reading the code doesn't settle it, prototype the smaller one for a few minutes rather than ask, following [prototype](../run/playbooks/prototype.md). Say which you chose and why.
 
-Write the answers into `runs/<id>/design.md` when there's a run, and put the data shape, the owning module and the steps into the writer's brief under **Start from**.
+In a run, write the answers into `design.md` in the run's notes folder, and put the data shape, the owning module and the steps into the writer's brief under **Start from**.

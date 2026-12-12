@@ -25,7 +25,7 @@ An example of what `/dune:verify-setup` writes, saved as `SKILL.md` in the repos
 
 ## Proof
 
-Under `/tmp/dune-proof/<run id>/`: for the web, a screenshot and an accessibility snapshot after each action that matters; for the API and CLI, the command, its output and its exit code. After any change to data, read it back through a second surface (changed in the web page, read with the API).
+Under `/tmp/dune-proof/<run>/`: for the web, a screenshot and an accessibility snapshot after each action that matters; for the API and CLI, the command, its output and its exit code. After any change to data, read it back through a second surface (changed in the web page, read with the API).
 
 ## Cleanup
 

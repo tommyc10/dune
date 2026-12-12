@@ -1,5 +1,5 @@
 {
-  "description": "dune's hook for Claude Code: every session gets dune's working rules, and where dune has run, where its CLI is.",
+  "description": "dune's hook for Claude Code: every session gets dune's working rules, and the model for each helper.",
   "hooks": {
     "SessionStart": [
       {
