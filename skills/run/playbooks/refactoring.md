@@ -7,7 +7,7 @@
 3. Delete first: dead code, wrappers with one caller, checks that can't fail.
 4. Give an agent the job **write** for the moves, one small step at a time, with the pin green after each. Move every caller and delete the old way in the same change. Search for old names in strings, docs and config too.
 5. Prove nothing changed on the real thing: compare old and new output on the same input, or replay a recorded baseline.
-6. Ask whether the code is easier to read now. If it isn't, revert it and say so.
+6. If the code isn't easier to read now, revert it and say so.
 7. [Open the merge request](open-an-mr.md), with the deletions first and the new shape after.
 
 **Reply:** what moved, what held the behaviour in place, the proof it didn't change, and what got reverted.

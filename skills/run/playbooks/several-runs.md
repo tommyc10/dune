@@ -1,10 +1,10 @@
 # Several runs at once
 
-**You own the verdicts, never the runs.** One owner carries each ticket from start to merge request, and nothing ships until someone who didn't write it has proven it. This chat then holds one short report per run instead of everyone's diffs.
+**You own the verdicts, never the runs.** One owner carries each ticket from start to merge request, and nothing ships until someone who didn't write it has proven it. This chat holds one short report per run instead of everyone's diffs.
 
-1. **Line them up.** One ticket, one branch, one merge request. Run them in parallel off the base, never stacked. A ticket that needs another waits for it. With two or three small tickets, skip the owners: give each its own **write** helper, then read and prove each one yourself. Steps 3 and 4 are for when there's too much to read here.
+1. **Line them up.** One ticket, one branch, one merge request, in parallel off the base, never stacked. A ticket that needs another waits for it. With two or three small tickets, skip the owners: give each its own **write** helper, then read and prove each one yourself. Steps 3 and 4 are for when there's too much to read here.
 2. **Make the folders.** Create every branch and worktree yourself, one after another, each with its own port, before you spawn anyone.
-3. **Spawn one owner per ticket**: an agent with the job **own** and the ticket's playbook. It keeps `handoff.md` current, so a fresh one can take over. If a spawn is refused because too many are running, wait for one to finish.
+3. **Spawn one owner per ticket**: an agent with the job **own** and the ticket's playbook. If a spawn is refused because too many are running, wait for one to finish.
 4. **Prove each one.** When an owner reports `code-ready <sha>`, check that `git rev-parse dune/<run>` prints that SHA and run [verify](../../verify/SKILL.md) on it. Send what it finds back to the owner as **fix**. New behaviour needs a new verdict. A plain rebase keeps the old one.
 5. **Try them together.** Merge the branches in a throwaway worktree and run the tests. Say what conflicts, and the order to merge in.
 6. **Ask once** for everything that passed: "open merge requests for the export, search and login fixes?" In punch it mode, don't ask. Then send each owner **ship**.
