@@ -227,6 +227,7 @@ only `/dune:setup` uses it. you never need to type these, and a run never calls 
   models.md                   which model each helper role runs on, for claude code and copilot
   notes/<repo>/<run>/         handoff.md, and whatever the playbook keeps
   worktrees/<repo>/<run>/     one git worktree per run, when several go at once
+~/.copilot/agents/dune-*.agent.md   copilot only: one hidden agent file per role in models.md's copilot section
 ```
 
 <br>
