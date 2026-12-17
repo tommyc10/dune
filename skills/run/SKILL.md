@@ -77,10 +77,15 @@ Each line says when a principle applies. Read its section in [principles.md](pri
 
 Dune has one helper, `dune:agent`, for every job ([worker.md](worker.md) holds its rules). The brief's `Job:` says what it does:
 
-- **Writing jobs:** **write**, **own**, **fix**, **ship** and **tickets**.
-- **Checking jobs:** **verify**, **hunt**, **attack**, **judge** and **explain**. They never edit the code.
+- **Writers:** **write**, **own**, **fix**, **ship** and **tickets**.
+- **Reviewers:** **verify**, **hunt**, **attack** and **judge**. They never edit the code.
+- **Explainers:** **explain**. It never edits the code.
 
-In Claude Code, spawn it with the Agent tool, `subagent_type` `dune:agent`, in the background, and a model chosen by job. Before spawning, read `~/.dune/models.md` (no file or line means writers `sonnet`, reviewers `opus`): a job's own line, else its group's (`writers` for the writing jobs, `reviewers` for the checking jobs). Pass that `model` on the Agent call, and `effort` when the line has one; `session` means leave `model` off. A model the user names wins, then the repository's own agent instructions, then the file. Where the file doesn't decide it, never use the model that wrote the commit being checked. On Copilot, use your subagent tool; the helper runs on the session's model. With no subagent tool, do the job yourself and say so.
+Each role has a line in `~/.dune/models.md` (`dune models` shows them). A model the user names wins, then the repository's own agent instructions, then the file. Where none of them decides it, never use the model that wrote the commit being checked.
+
+- **Claude Code:** spawn it with the Agent tool, `subagent_type` `dune:agent`, in the background. Read the file's top section (no file or line means writers `sonnet`, reviewers `opus`, explainers `opus`) and pass the role's `model` on the Agent call, and `effort` when the line has one; `session` means leave `model` off.
+- **Copilot:** read the file's `## copilot` section. When `~/.copilot/agents/dune-<role>.agent.md` exists, spawn the agent `dune-<role>` for the job's role: its model is pinned in the file. Otherwise spawn the plain `dune` agent, which runs on the session's model.
+- **No subagent tool:** do the job yourself and say so.
 
 Give each helper this brief. Point at files instead of pasting them, and leave out lines that don't apply.
 
