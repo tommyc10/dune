@@ -5,7 +5,7 @@ description: "Write, or bring up to date, this repository's verification skill: 
 
 # Dune verify-setup
 
-A verifier that has to work out how to start and drive the app on every run is slow, and it proves the wrong thing when it guesses. This skill writes that knowledge down once, as a **verification skill** saved in the repository, and keeps it honest. Dune's verifiers read it before driving anything, and because it's a normal project skill, so does any Copilot or Claude chat in the repository.
+A helper that has to work out how to start and drive the app on every run is slow, and it proves the wrong thing when it guesses. This skill writes that knowledge down once, as a **verification skill** saved in the repository, and keeps it honest. Dune's helpers read it before driving anything, and because it's a normal project skill, so does any Copilot or Claude chat in the repository.
 
 ## Where it goes
 
@@ -47,7 +47,7 @@ Frontmatter first, or no host will load it: `name: verify-<app>` and a `descript
 - **Doctor:** one read-only check that answers "is this instance worth driving?": the process is up, it's this checkout's build, the port is ours, login works.
 - **Drive:** the general way to use the app, with real selectors, routes and commands from this repository, not examples. Prefer stable handles (roles and names, test ids, route paths, command names) over positions on screen.
 - **Proof:** what to capture and where it goes, under `/tmp/dune-proof/<run>/`. Use the real user path, not a test-only endpoint or an internal setter. Capture the action and the state it leads to, not just the final screen. Check side effects (rows, files, messages sent) as well as what's visible. Mocks only where production already isolates the outside system. A "dry run" or test mode gets checked for what it really skips, by watching files, the network and git, not trusted by its name.
-- **Cleanup:** how to stop what the verifier started. Stop what you started, by the process id you recorded, never by process name. Proof survives cleanup.
+- **Cleanup:** how to stop what the helper started. Stop what you started, by the process id you recorded, never by process name. Proof survives cleanup.
 - **Features:** one line per feature file, linked.
 
 ### 3. Ship the helpers it names
@@ -73,10 +73,10 @@ If you proved it somewhere that stands in for the real target (a local stack ins
 
 ## Refresh
 
-The app changes, and the skill drifts with it. Run this when a verifier hit a step that no longer works, after a big change, or when the user asks. Edit only the verification skill's own folder, never the app's code.
+The app changes, and the skill drifts with it. Run this when a helper hit a step that no longer works, after a big change, or when the user asks. Edit only the verification skill's own folder, never the app's code.
 
 1. **Index.** Every feature file is listed in `SKILL.md`, and every listed file exists. Fix missing, extra, duplicate and dead entries.
-2. **Read the source, per feature.** Spawn one verifier (`dune:verifier` in Claude Code, `dune-verifier` on Copilot) per feature file, with the job **explain**: how the feature works in the code now, where the file is wrong (with file paths), and one recipe to check it live. Spawn them in one message, in the background. They never drive the app and never edit. Without a subagent tool, read them yourself, one after another.
+2. **Read the source, per feature.** Spawn one `dune:agent` on `opus` per feature file, with the job **explain**: how the feature works in the code now, where the file is wrong (with file paths), and one recipe to check it live. Spawn them in one message, in the background. They never drive the app and never edit. Without a subagent tool, read them yourself, one after another.
 3. **Look for new features.** Read the commits since the skill last changed (`git log <skill's last commit>..HEAD`) for user-facing surfaces the map doesn't have: a new route, command, screen or endpoint. Name a source file before you call one missing.
 4. **Drive every feature live, yourself.** Follow the skill's own launch: one instance driven feature by feature for a server or a UI, a fresh shell per drive for a CLI. Hold three rules the whole time, whatever fails:
    - **Health first.** Run doctor before the first drive, and again after any failed or surprising drive. When doctor can't see the problem (a stuck screen on a healthy process), reset to a known state or relaunch rather than hope.

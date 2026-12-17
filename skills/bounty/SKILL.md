@@ -25,7 +25,7 @@ Outside a run, hunt in a worktree so nothing touches the user's checkout: `git w
 
 ## 2. Hunt
 
-Spawn one verifier (`dune:verifier` in Claude Code, `dune-verifier` on Copilot) per slice, with the job **hunt**, its slice, the SHA, and the run's port. Spawn them all in one message, in the background. Without a subagent tool, hunt the slices yourself, one after another.
+Spawn one `dune:agent` per slice, on a different model from the one that wrote the code (`opus` when `sonnet` wrote it), with the job **hunt**, its slice, the SHA, and the run's port. Spawn them all in one message, in the background. Without a subagent tool, hunt the slices yourself, one after another.
 
 Each hunter, for each bug it claims:
 
@@ -38,7 +38,7 @@ A hunter reports how much of its slice it covered: "checked 4 of 6 endpoints". I
 
 ## 3. Re-prove
 
-Hunters want to find bugs, so they don't judge their own. For each claimed bug, run its repro yourself, or give a batch to one fresh verifier that didn't hunt. It counts only if it fails the way the hunter said. Merge duplicates: two repros with one cause are one bug. A repro that passes, or fails for another reason, becomes a suspicion.
+Hunters want to find bugs, so they don't judge their own. For each claimed bug, run its repro yourself, or give a batch to one fresh `dune:agent` that didn't hunt. It counts only if it fails the way the hunter said. Merge duplicates: two repros with one cause are one bug. A repro that passes, or fails for another reason, becomes a suspicion.
 
 ## 4. Report
 

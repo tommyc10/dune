@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.14.0
+
+Dune has one helper, and the lead picks its model for each job.
+
+- **One helper, `dune:agent`.** The verifier agent is gone. Verify, hunt, attack, judge and explain are jobs in the brief for the same helper, and `skills/run/worker.md` holds its rules.
+- **The model is chosen per job, in the run skill.** Writing jobs run on sonnet, checking jobs on opus and never on the model that wrote the commit. A model you name, or your repository's agent instructions name, wins. On Copilot the helper runs on the session's model.
+- **Removed:** `dune models`, the presets, `models.json`, the generated agent files and the Copilot model setup.
+- **Before you update:** delete `~/.dune/models.json`. On Copilot, also delete `~/.copilot/agents/dune-*.agent.md` and dune's entries under `subagents` in `~/.copilot/settings.json`.
+
 ## 0.13.1
 
 Found by testing the installed plugin in real chats.

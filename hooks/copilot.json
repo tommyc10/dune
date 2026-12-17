@@ -1,5 +1,5 @@
 {
-  "description": "dune's hook for GitHub Copilot (VS Code agent mode and the Copilot CLI): every session gets dune's working rules, and dune's agent files stay in step with its models.",
+  "description": "dune's hook for GitHub Copilot (VS Code agent mode and the Copilot CLI): every session gets dune's working rules.",
   "hooks": {
     "SessionStart": [
       {

@@ -75,12 +75,12 @@ Each line says when a principle applies. Read its section in [principles.md](pri
 
 ## Helpers
 
-Dune has one helper, in two files with the same instructions ([worker.md](worker.md)), on different models:
+Dune has one helper, `dune:agent`, for every job ([worker.md](worker.md) holds its rules). The brief's `Job:` says what it does:
 
-- **agent** writes: the jobs **write**, **own**, **fix**, **ship** and **tickets**. `dune:agent` in Claude Code, `dune-agent` on Copilot.
-- **verifier** checks what someone else wrote: **verify**, **hunt**, **attack**, **judge** and **explain**. It has no edit tools. `dune:verifier` in Claude Code, `dune-verifier` on Copilot.
+- **Writing jobs:** **write**, **own**, **fix**, **ship** and **tickets**.
+- **Checking jobs:** **verify**, **hunt**, **attack**, **judge** and **explain**. They never edit the code.
 
-In Claude Code, spawn with the Agent tool, that `subagent_type`, in the background, and the `model` from the session's "Dune's helpers" line. On Copilot, use your subagent tool; the agent file carries the model. With no subagent tool, do the job yourself and say so.
+In Claude Code, spawn it with the Agent tool, `subagent_type` `dune:agent`, in the background, and a `model` chosen by job: writing jobs on `sonnet`, checking jobs on `opus`, and never on the model that wrote the commit being checked. A model the user names, or the repository's own agent instructions name, wins. On Copilot, use your subagent tool; the helper runs on the session's model. With no subagent tool, do the job yourself and say so.
 
 Give each helper this brief. Point at files instead of pasting them, and leave out lines that don't apply.
 

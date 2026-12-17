@@ -4,16 +4,16 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { AGENTS } from '../lib/models.mjs';
 import { ROOT, dune, tmp } from './helpers.mjs';
 
 const walk = (dir) => fs.readdirSync(path.join(ROOT, dir), { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(path.join(dir, e.name)) : [path.join(dir, e.name)]));
 const docs = ['README.md', ...walk('skills'), ...walk('agents')].filter((f) => f.endsWith('.md'));
+const AGENTS = fs.readdirSync(path.join(ROOT, 'agents')).map((f) => f.replace(/\.md$/, ''));
 const usage = dune(tmp(), ['help']).out;
 const COMMANDS = [...usage.matchAll(/^ {2}dune (\w+)/gm)].map((m) => m[1]);
 
 test('every dune command the docs name is a real one', () => {
-  assert.deepEqual(COMMANDS, ['doctor', 'models', 'permissions']);
+  assert.deepEqual(COMMANDS, ['doctor', 'permissions']);
   for (const file of docs) {
     for (const [, cmd] of fs.readFileSync(path.join(ROOT, file), 'utf8').matchAll(/`dune (\w[\w-]*)/g)) assert.ok(COMMANDS.includes(cmd), `${file} names \`dune ${cmd}\``);
   }

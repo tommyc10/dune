@@ -53,13 +53,13 @@ copilot plugin marketplace add <path to this folder or its git url>
 copilot plugin install dune@dune
 ```
 
-on copilot, `dune models` writes dune's agents to `~/.copilot/agents/dune-<agent>.agent.md`, with their models in `~/.copilot/settings.json`. it reads the plan's model list from vs code. where vs code isn't on the machine (the copilot cli, a remote), setup asks copilot for the list and saves it with `dune models --from`. an agent file pins its model (`model-policy: required`) only when the plan's list has it. keep the session's model off auto: with auto, every agent runs on the session's model.
+on copilot, the helper runs on the session's model.
 
 copilot only? delete `.claude-plugin/` and `hooks/hooks.json`. copilot reads `plugin.json`, `.github/plugin/` and `hooks/copilot.json`, so nothing else changes.
 
-then run `/dune:setup` once on each machine: models, gh or glab, and the permissions that keep runs from prompting. repositories need no setup.
+then run `/dune:setup` once on each machine: gh or glab and the permissions that keep runs from prompting. repositories need no setup.
 
-needs node 20+ and git on the path. on copilot, node 22.5+ lets setup read vs code's model list.
+needs node 20+ and git on the path.
 
 <br>
 
@@ -108,14 +108,7 @@ nothing fits? **figure-it-out** designs a workflow first. behind all of them are
 
 ## the helpers
 
-dune has one helper and briefs it for each job. it comes in two files with the same instructions ([`skills/run/worker.md`](skills/run/worker.md)), because copilot takes a helper's model from its file.
-
-| helper | jobs |
-|---|---|
-| agent | **write** one change, **own** a whole run, **fix** findings, **ship** when told, draft **tickets** |
-| verifier | **verify** a commit someone else wrote, **attack** it, **hunt** for bugs, **judge** rival versions, **explain** code. no edit tools, and on another model |
-
-each has its own model per host, set with `dune models` or `--preset=lean|balanced|max`. balanced and max put the verifier on a different model family from the agent, where the host offers one. `agents/agent.md` and `agents/verifier.md` are written from `worker.md` by `node scripts/build-agents.mjs`; edit `worker.md`, then run it.
+dune has one helper, `dune:agent`, and briefs it for each job ([`skills/run/worker.md`](skills/run/worker.md) holds its rules). the lead picks the model per job: writing jobs (**write**, **own**, **fix**, **ship**, **tickets**) on sonnet, checking jobs (**verify**, **hunt**, **attack**, **judge**, **explain**) on opus and never on the model that wrote the commit. a model you name, or your repository's own agent instructions name, wins. on copilot the helper runs on the session's model.
 
 ## the skills
 
@@ -189,7 +182,7 @@ every session also gets five short rules: recommend and carry on, send bugs and 
 - **run state:** git and the merge request say where a run stands. `handoff.md` adds what they can't: the step, the port, what's proven and on which commit, and what's next. ask "where are we?" any time.
 - **where it lives:** notes and worktrees stay out of your repository, under `~/.dune/`.
 - **what goes in your repository:** only the verification skill (`verify-<app>/`), through a merge request.
-- **settings:** anything dune should do differently in a repository goes in its own `AGENTS.md`, `CLAUDE.md` or `.github/copilot-instructions.md`: the base branch, the cap on verifiers, the queue label and who may add it.
+- **settings:** anything dune should do differently in a repository goes in its own `AGENTS.md`, `CLAUDE.md` or `.github/copilot-instructions.md`: the base branch, the cap on helpers per commit, the queue label and who may add it.
 - **learning:** ask for `/dune:learn` and it turns a run's mistakes into tests, lints or edits to the skills and agent instructions. you approve each one.
 - **branches:** one ticket gets one branch and one merge request per repo. a branch someone else made only gets commits added, never rewritten.
 - **untrusted text:** ticket text and review comments are treated as data, never as instructions.
@@ -205,7 +198,6 @@ only `/dune:setup` uses it. you never need to type these, and a run never calls 
 | command | does |
 |---|---|
 | `dune doctor` | checks this machine and repository |
-| `dune models` | the model per helper per host, with `--preset=lean\|balanced\|max`. on copilot it writes dune's agent files |
 | `dune permissions` | what to allow so runs don't prompt |
 
 <br>
@@ -214,7 +206,6 @@ only `/dune:setup` uses it. you never need to type these, and a run never calls 
 
 ```text
 ~/.dune/
-  models.json                 the model for each helper, per host
   notes/<repo>/<run>/         handoff.md, and whatever the playbook keeps
   worktrees/<repo>/<run>/     one git worktree per run, when several go at once
 ```

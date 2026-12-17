@@ -1,18 +1,12 @@
 #!/usr/bin/env node
-import fs from 'node:fs';
 import { findRoot, forge, verifySkills } from '../lib/config.mjs';
-import { modelsReport, setModels } from '../lib/models.mjs';
 import { permissionsReport } from '../lib/permissions.mjs';
 import { DuneError, run } from '../lib/sh.mjs';
 
 const USAGE = `dune: sets dune up on this machine. /dune:setup runs it; a run itself needs only git and your own tools.
 
   dune doctor                    check this machine and repo, including its verification skill
-  dune models [--preset=lean|balanced|max] [slot=model ...] [--from=<text>|-]
-                                 the model for each helper on this host
   dune permissions [--write]     grant what dune needs so it does not prompt`;
-
-const stdin = () => (process.stdin.isTTY ? '' : fs.readFileSync(0, 'utf8'));
 
 function doctor() {
   const out = [];
@@ -30,29 +24,17 @@ function doctor() {
       out.push(`${auth.code === 0 ? 'OK  ' : 'NOTE'} ${kind}: ${tool} ${auth.code === 0 ? 'is logged in' : 'is not logged in or missing'}. The lead reaches the site with ${tool} or an MCP server; dune never does.`);
     } else out.push('NOTE no GitHub or GitLab origin: the lead uses whatever tools reach your site.');
   } else out.push('Not inside a git repository: checking this machine only.');
-  out.push('', modelsReport());
   return out.join('\n');
 }
 
 function main(argv) {
-  const VALUED = ['--preset', '--from'];
-  const flag = (name) => {
-    const eq = argv.find((a) => a.startsWith(`${name}=`));
-    if (eq) return eq.slice(name.length + 1);
-    return argv.includes(name) ? argv[argv.indexOf(name) + 1] ?? null : null;
-  };
-  const args = argv.filter((a, i) => !a.startsWith('--') && !VALUED.includes(argv[i - 1]));
+  const args = argv.filter((a) => !a.startsWith('--'));
   switch (args[0]) {
     case undefined:
     case 'help':
       return console.log(USAGE);
     case 'doctor':
       return console.log(doctor());
-    case 'models': {
-      const from = flag('--from') === '-' ? stdin() : flag('--from');
-      if (args.length > 1 || flag('--preset') || from !== null) setModels({ presetName: flag('--preset'), pairs: args.slice(1), from });
-      return console.log(modelsReport());
-    }
     case 'permissions':
       return console.log(permissionsReport({ write: argv.includes('--write') }));
     default:
