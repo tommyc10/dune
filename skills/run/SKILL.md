@@ -80,7 +80,7 @@ Dune has one helper, `dune:agent`, for every job ([worker.md](worker.md) holds i
 - **Writing jobs:** **write**, **own**, **fix**, **ship** and **tickets**.
 - **Checking jobs:** **verify**, **hunt**, **attack**, **judge** and **explain**. They never edit the code.
 
-In Claude Code, spawn it with the Agent tool, `subagent_type` `dune:agent`, in the background, and a `model` chosen by job: writing jobs on `sonnet`, checking jobs on `opus`, and never on the model that wrote the commit being checked. A model the user names, or the repository's own agent instructions name, wins. On Copilot, use your subagent tool; the helper runs on the session's model. With no subagent tool, do the job yourself and say so.
+In Claude Code, spawn it with the Agent tool, `subagent_type` `dune:agent`, in the background, and a model chosen by job. Before spawning, read `~/.dune/models.md` (no file or line means writers `sonnet`, reviewers `opus`): a job's own line, else its group's (`writers` for the writing jobs, `reviewers` for the checking jobs). Pass that `model` on the Agent call, and `effort` when the line has one; `session` means leave `model` off. A model the user names wins, then the repository's own agent instructions, then the file. Where the file doesn't decide it, never use the model that wrote the commit being checked. On Copilot, use your subagent tool; the helper runs on the session's model. With no subagent tool, do the job yourself and say so.
 
 Give each helper this brief. Point at files instead of pasting them, and leave out lines that don't apply.
 

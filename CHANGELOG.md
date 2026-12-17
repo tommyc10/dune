@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.15.0
+
+Choose the helper's model per job, from one small file.
+
+- **`~/.dune/models.md`.** One line per group or job: `writers: sonnet`, `reviewers: opus @ high`, `explain: haiku`. A job line beats its group's line, which beats dune's default (writers sonnet, reviewers opus). `session` leaves the model to the session. A model you name in chat, or your repository's agent instructions name, still wins.
+- **`dune models`** shows each group and job override and where it came from, and `dune models reviewers=opus@high explain=default` sets or clears a line. Doctor shows the line and notes when writers and reviewers share a model.
+- **Skills read it.** The run skill, interrogate, arena, bounty and how pick their models from the file instead of naming sonnet or opus. Setup has a step to choose them.
+- **Still one helper, no agent files.** On Copilot the helper runs on the session's model.
+
 ## 0.14.0
 
 Dune has one helper, and the lead picks its model for each job.

@@ -108,7 +108,15 @@ nothing fits? **figure-it-out** designs a workflow first. behind all of them are
 
 ## the helpers
 
-dune has one helper, `dune:agent`, and briefs it for each job ([`skills/run/worker.md`](skills/run/worker.md) holds its rules). the lead picks the model per job: writing jobs (**write**, **own**, **fix**, **ship**, **tickets**) on sonnet, checking jobs (**verify**, **hunt**, **attack**, **judge**, **explain**) on opus and never on the model that wrote the commit. a model you name, or your repository's own agent instructions name, wins. on copilot the helper runs on the session's model.
+dune has one helper, `dune:agent`, and briefs it for each job ([`skills/run/worker.md`](skills/run/worker.md) holds its rules). the lead picks the model per job from `~/.dune/models.md`: writing jobs (**write**, **own**, **fix**, **ship**, **tickets**) default to sonnet, checking jobs (**verify**, **hunt**, **attack**, **judge**, **explain**) to opus, and never on the model that wrote the commit. one line per group or job, with an optional effort:
+
+```text
+writers: sonnet
+reviewers: opus @ high
+explain: haiku
+```
+
+models: opus, sonnet, haiku, fable, or session (the session's own). a model you name in chat, or your repository's own agent instructions name, wins over the file. `dune models` shows and sets it. on copilot the helper runs on the session's model.
 
 ## the skills
 
@@ -199,6 +207,7 @@ only `/dune:setup` uses it. you never need to type these, and a run never calls 
 |---|---|
 | `dune doctor` | checks this machine and repository |
 | `dune permissions` | what to allow so runs don't prompt |
+| `dune models` | shows or sets the helper model per group or job |
 
 <br>
 
@@ -206,6 +215,7 @@ only `/dune:setup` uses it. you never need to type these, and a run never calls 
 
 ```text
 ~/.dune/
+  models.md                   which model each helper job runs on
   notes/<repo>/<run>/         handoff.md, and whatever the playbook keeps
   worktrees/<repo>/<run>/     one git worktree per run, when several go at once
 ```

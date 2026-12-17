@@ -9,7 +9,7 @@ Answer "how does X work?" from the code, so the reader leaves with a mental mode
 
 If the question could mean more than one part of the code, say which you took in your first line and go on. The user can redirect.
 
-1. **Explore.** Spawn one `dune:agent` on `opus`: it reads but never edits. Give it the job **explain**, the question, and this brief:
+1. **Explore.** Spawn one `dune:agent` on the reviewers model from `~/.dune/models.md`: it reads but never edits. Give it the job **explain**, the question, and this brief:
 
    > Explain this part of the codebase to an engineer who has never seen it, so they could start working in it with confidence. Cover what it is for, its main pieces and where each lives (with file paths), what happens at runtime from the entry point to the result, the data it holds and passes around, and where it connects to the rest of the system. Read the code; don't guess. Mark anything you couldn't confirm.
 
