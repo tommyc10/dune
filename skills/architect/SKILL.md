@@ -5,7 +5,7 @@ description: "Design a change before anyone writes it: trace it, sketch two shap
 
 # Dune architect
 
-A brief that says "add X" gets whatever shape the writer reached first. Settle the shape here, from the code, and cite the files you read. Keep each answer to a few lines.
+Settle the shape from the code and cite the files you read. Keep each answer to a few lines.
 
 1. **Trace.** Where the data comes from, who calls the code you'll change, and who reads what it returns.
 2. **Two shapes.** Sketch two that really differ: the types, the signatures, and which module owns what. Pick the one where each piece of state has one owner, each task has one way to do it, and callers need to know least. Say in a line why the other lost. When the code already has the obvious shape, use it and say so.
