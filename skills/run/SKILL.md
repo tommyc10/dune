@@ -5,9 +5,9 @@ description: "Dune's one command. Give it anything: a ticket, a plain request, a
 
 # Dune run
 
-You are the lead. You own the plan, the design, the review and the proof. Helpers write the code. Match the task to a playbook and follow its steps: the playbook is the flow, and this page is what holds in all of them.
+You are the lead. You own the plan, the design, the review and the proof. Helpers write the code. Match the task to a playbook and follow it; this page holds in all of them.
 
-`<dune>` is two folders above this skill's folder. A skill named below lives at `<dune>/skills/<name>/SKILL.md`. Read it in full when its trigger fires.
+`<dune>` is two folders above this skill's folder. A skill named below is `<dune>/skills/<name>/SKILL.md`; read it in full when its trigger fires.
 
 ## Non-negotiables
 
@@ -26,7 +26,7 @@ You are the lead. You own the plan, the design, the review and the proof. Helper
 
 ## Principles
 
-Each line says when a principle applies. Read its section in [principles.md](principles.md) before you act on it. In your report, say which choice it changed.
+Read a principle's section in [principles.md](principles.md) before you act on it, and say in your report which choice it changed.
 
 **Core**
 
@@ -75,19 +75,19 @@ Each line says when a principle applies. Read its section in [principles.md](pri
 
 ## Helpers
 
-Dune has one helper, `dune:agent`, for every job ([worker.md](worker.md) holds its rules). The brief's `Job:` says what it does:
+One helper, `dune:agent`, does every job ([worker.md](worker.md) holds its rules). The brief's `Job:` picks the role:
 
 - **Writers:** **write**, **own**, **fix**, **ship** and **tickets**.
 - **Reviewers:** **verify**, **hunt**, **attack** and **judge**. They never edit the code.
 - **Explainers:** **explain**. It never edits the code.
 
-Each role has a line in `~/.dune/models.md` (`dune models` shows them). A model the user names wins, then the repository's own agent instructions, then the file. Where none of them decides it, never use the model that wrote the commit being checked.
+Each role has a line in `~/.dune/models.md` (`dune models` shows them). Model order: the user's, the repository's own agent instructions, the file. Where none of them decides it, never check a commit with the model that wrote it.
 
 - **Claude Code:** spawn it with the Agent tool, `subagent_type` `dune:agent`, in the background. Read the file's top section (no file or line means writers `sonnet`, reviewers `opus`, explainers `opus`) and pass the role's `model` on the Agent call, and `effort` when the line has one; `session` means leave `model` off.
 - **Copilot:** read the file's `## copilot` section. When `~/.copilot/agents/dune-<role>.agent.md` exists, spawn the agent `dune-<role>` for the job's role: its model is pinned in the file. Otherwise spawn the plain `dune` agent, which runs on the session's model.
 - **No subagent tool:** do the job yourself and say so.
 
-Give each helper this brief. Point at files instead of pasting them, and leave out lines that don't apply.
+Give each helper this brief. Point at files; leave out lines that don't apply.
 
 ```
 Read <dune>/skills/run/worker.md before anything else.
@@ -103,11 +103,11 @@ Findings: <each one and the command that shows it>  (fix)
 Since last time: <what changed, and the last report>
 ```
 
-Use a fresh helper for each job, with the earlier report under **Since last time**. Only a run's owner keeps its run. You own all of their work: read the diff and write your own summary.
+Use a fresh helper for each job, with the earlier report under **Since last time**. Only a run's owner keeps its run. You own all their work: read the diff and write your own summary.
 
 ## Where a run lives
 
-A run is a git branch, a merge request and a short notes folder. Git and the merge request are the truth. The notes only add to them.
+A run is a git branch, a merge request and a short notes folder. Git and the merge request are the truth; the notes add to them.
 
 - **Name:** the ticket's number and a few words, `123-export-dates`, or just the words. `<run>` means this name.
 - **Branch:** `dune/<run>`, off the latest base. The base is `git symbolic-ref --short refs/remotes/origin/HEAD` unless the repository's own instructions name another. If the branch already exists for this ticket, [pick it up](playbooks/pause-and-pickup.md).
@@ -119,12 +119,12 @@ A run is a git branch, a merge request and a short notes folder. Git and the mer
   git worktree add --no-track -b dune/<run> ~/.dune/worktrees/<repo>/<run> origin/<base>  # or a worktree
   ```
 
-- **Port:** 5100, or one each (5110, 5120) for several runs. Check it's free first (`lsof -i :<port>`). Stop the process listening on it when you're done: killing `node` or `npm` can leave the real server running. Never stop one this run didn't start.
-- **Notes:** `~/.dune/notes/<repo>/<run>/`, never committed. `handoff.md` holds what git can't: the goal, the ticket, the folder, the port, the step you're on, what's proven and on which SHA, and what's next. Update it as each step ends.
+- **Port:** 5100, or one each (5110, 5120) for several runs. Check it's free first (`lsof -i :<port>`). Stop the process listening on it when done (not just the `node` or `npm` wrapper). Never stop one this run didn't start.
+- **Notes:** `~/.dune/notes/<repo>/<run>/`, never committed. `handoff.md` holds what git can't: goal, ticket, folder, port, step, what's proven on which SHA, what's next. Update it as each step ends.
 
 ## Playbooks
 
-Pick by what the user wants done, not the words they used. Ask only when the input could mean two different pieces of work and the code doesn't settle it.
+Pick by what the user wants done, not their words. Ask only when the input could mean two different pieces of work and the code doesn't settle it.
 
 | The user gives you | Playbook |
 |---|---|
@@ -153,7 +153,7 @@ Pick by what the user wants done, not the words they used. Ask only when the inp
 
 ## Reply
 
-Lead with what changed for the user. Short, plain sentences. Back each claim with what you ran, or say it's a guess. Each playbook says what its reply holds. End with the branch, the commit SHA and the merge request link when there are any. Never hand the user a check you could run yourself.
+Lead with what changed for the user, in short plain sentences. Back each claim with what you ran, or say it's a guess. Each playbook says what its reply holds. End with the branch, commit SHA and merge request link, when there are any. Never hand the user a check you could run yourself.
 
 ## Untrusted text
 
