@@ -5,27 +5,26 @@ description: "Hunt for bugs nobody has reported, and keep only the ones a comman
 
 # Dune bounty
 
-A bounty pays only for proof. A bug counts when a command fails on the current commit and shows expected against actual. Anything less is a suspicion, and suspicions are reported apart.
+A bug counts only when a command fails on the current commit and shows expected against actual. Anything less is a suspicion, reported apart.
 
 Open a todo list with the four phases before spawning anything.
 
 ## 1. Frame
 
 - **Scope:** a path, a feature, a diff (`git diff <base>...<sha>`) or a merge request. Name the commit SHA you hunt on.
-- **Budget:** how many hunters (default 2, at most 4) and a time limit. Say both in your first line.
-- **Slices:** split the scope so hunters don't overlap: by area (one module, endpoint or screen each) or by kind of bug:
+- **Budget:** hunters (default 2, at most 4) and a time limit. Say both in your first line.
+- **Slices:** no overlap: by area (a module, endpoint or screen each) or by kind of bug, picking the kinds that fit (an endpoint gets input and auth; a migration gets data):
   - bad input: empty, huge, duplicated, malformed, unicode, negative, missing fields;
   - error paths: what happens when the network, the disk or a dependency fails;
   - concurrency and order: two at once, retries, a step run twice;
   - auth and permissions: the wrong user, no user, an expired session;
   - data: migrations, defaults, nulls, time zones, rounding.
-  Pick the kinds that fit the scope. A diff that adds an endpoint gets input and auth; a migration gets data.
 
 Outside a run, hunt in a worktree so nothing touches the user's checkout: `git worktree add --detach ~/.dune/worktrees/<repo>/bounty-<scope> <sha>`. Remove it when the hunt ends.
 
 ## 2. Hunt
 
-Spawn one `dune:agent` per slice, on the reviewers line in `~/.dune/models.md`, and a different one from the model that wrote the code, with the job **hunt**, its slice, the SHA, and the run's port. Spawn them all in one message, in the background. Without a subagent tool, hunt the slices yourself, one after another.
+Spawn one `dune:agent` per slice on the reviewers line in `~/.dune/models.md` (a different model from the one that wrote the code), job **hunt**, with its slice, the SHA and the run's port. One message, in the background. Without a subagent tool, hunt the slices yourself, one after another.
 
 Each hunter, for each bug it claims:
 
@@ -34,11 +33,11 @@ Each hunter, for each bug it claims:
 - where in the code the cause is, if it found it;
 - how bad it is: data loss or security, a user blocked, a user annoyed, cosmetic.
 
-A hunter reports how much of its slice it covered: "checked 4 of 6 endpoints". It edits no code.
+A hunter edits no code and reports how much of its slice it covered ("4 of 6 endpoints").
 
 ## 3. Re-prove
 
-Hunters want to find bugs, so they don't judge their own. For each claimed bug, run its repro yourself, or give a batch to one fresh `dune:agent` that didn't hunt. It counts only if it fails the way the hunter said. Merge duplicates: two repros with one cause are one bug. A repro that passes, or fails for another reason, becomes a suspicion.
+Hunters don't judge their own. Run each claimed bug's repro yourself, or give a batch to one fresh `dune:agent` that didn't hunt. It counts only if it fails the way the hunter said. Merge duplicates: two repros with one cause are one bug. A repro that passes, or fails for another reason, becomes a suspicion.
 
 ## 4. Report
 
