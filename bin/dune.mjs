@@ -1,6 +1,7 @@
 #!/usr/bin/env node
-import { findRoot, forge, host, verifySkills } from '../lib/config.mjs';
-import { doctorLines, report, set } from '../lib/models.mjs';
+import { findRoot, forge, verifySkills } from '../lib/config.mjs';
+import { copilotDoctor, syncCopilot } from '../lib/copilot.mjs';
+import { doctorLines, read, report, set } from '../lib/models.mjs';
 import { permissionsReport } from '../lib/permissions.mjs';
 import { DuneError, run } from '../lib/sh.mjs';
 
@@ -8,7 +9,8 @@ const USAGE = `dune: sets dune up on this machine. /dune:setup runs it; a run it
 
   dune doctor                    check this machine and repo, including its verification skill
   dune permissions [--write]     grant what dune needs so it does not prompt
-  dune models [key=model[@effort]]  show or set the helper model per group or job (key=default removes a line)`;
+  dune models [--copilot] [role=model[@effort]]  show or set the helper model per role (role=default removes a line).
+                                 With --copilot it sets Copilot's models and writes its hidden agent files`;
 
 function doctor() {
   const out = [];
@@ -27,6 +29,11 @@ function doctor() {
     } else out.push('NOTE no GitHub or GitLab origin: the lead uses whatever tools reach your site.');
   } else out.push('Not inside a git repository: checking this machine only.');
   out.push(...doctorLines());
+  try {
+    out.push(...copilotDoctor(read().copilot));
+  } catch {
+    // doctorLines already noted the bad file
+  }
   return out.join('\n');
 }
 
@@ -41,8 +48,10 @@ function main(argv) {
     case 'permissions':
       return console.log(permissionsReport({ write: argv.includes('--write') }));
     case 'models':
-      if (args.length > 1) set(args.slice(1));
-      return console.log(report({ copilot: host() === 'copilot' }));
+      if (args.length > 1) set(args.slice(1), { copilot: argv.includes('--copilot') });
+      console.log(report());
+      if (argv.includes('--copilot')) syncCopilot().forEach((l) => console.log(l));
+      return;
     default:
       throw new DuneError(`unknown command "${args[0]}"\n\n${USAGE}`);
   }
