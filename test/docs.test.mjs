@@ -13,7 +13,7 @@ const usage = dune(tmp(), ['help']).out;
 const COMMANDS = [...usage.matchAll(/^ {2}dune (\w+)/gm)].map((m) => m[1]);
 
 test('every dune command the docs name is a real one', () => {
-  assert.deepEqual(COMMANDS, ['doctor', 'permissions']);
+  assert.deepEqual(COMMANDS, ['doctor', 'permissions', 'models']);
   for (const file of docs) {
     for (const [, cmd] of fs.readFileSync(path.join(ROOT, file), 'utf8').matchAll(/`dune (\w[\w-]*)/g)) assert.ok(COMMANDS.includes(cmd), `${file} names \`dune ${cmd}\``);
   }

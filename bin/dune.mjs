@@ -1,12 +1,14 @@
 #!/usr/bin/env node
-import { findRoot, forge, verifySkills } from '../lib/config.mjs';
+import { findRoot, forge, host, verifySkills } from '../lib/config.mjs';
+import { doctorLines, report, set } from '../lib/models.mjs';
 import { permissionsReport } from '../lib/permissions.mjs';
 import { DuneError, run } from '../lib/sh.mjs';
 
 const USAGE = `dune: sets dune up on this machine. /dune:setup runs it; a run itself needs only git and your own tools.
 
   dune doctor                    check this machine and repo, including its verification skill
-  dune permissions [--write]     grant what dune needs so it does not prompt`;
+  dune permissions [--write]     grant what dune needs so it does not prompt
+  dune models [key=model[@effort]]  show or set the helper model per group or job (key=default removes a line)`;
 
 function doctor() {
   const out = [];
@@ -24,6 +26,7 @@ function doctor() {
       out.push(`${auth.code === 0 ? 'OK  ' : 'NOTE'} ${kind}: ${tool} ${auth.code === 0 ? 'is logged in' : 'is not logged in or missing'}. The lead reaches the site with ${tool} or an MCP server; dune never does.`);
     } else out.push('NOTE no GitHub or GitLab origin: the lead uses whatever tools reach your site.');
   } else out.push('Not inside a git repository: checking this machine only.');
+  out.push(...doctorLines());
   return out.join('\n');
 }
 
@@ -37,6 +40,9 @@ function main(argv) {
       return console.log(doctor());
     case 'permissions':
       return console.log(permissionsReport({ write: argv.includes('--write') }));
+    case 'models':
+      if (args.length > 1) set(args.slice(1));
+      return console.log(report({ copilot: host() === 'copilot' }));
     default:
       throw new DuneError(`unknown command "${args[0]}"\n\n${USAGE}`);
   }
