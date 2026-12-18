@@ -8,7 +8,7 @@ The end of every playbook that changes code.
 4. Write the title as `type(scope): subject`, unless the repository does it another way. Fill in the repository's own merge request template when there is one. Otherwise write a one-minute briefing of 40 lines at most, with these headings, leaving out empty ones: **Why**, **What changed**, **Scope**, **Tradeoffs**, **Blast radius**, **Verification**. Say so if a test, test config or CI file changed to make a check pass. Link long evidence instead of pasting it.
 5. Ask once, unless the user said punch it: show the title, what it does and how you proved it.
 6. `git push -u origin <branch>`. After a rebase of your own `dune/<run>` branch, add `--force-with-lease`.
-7. Open it ready for review, with an MCP server, `glab` or `gh`. Make it a draft when the user asks for one. Leave auto-merge off.
+7. Open it ready for review, with an MCP server, `glab` or `gh`. Make it a draft when the user asks. Leave auto-merge off.
 8. Prove it's out. Run these and quote what they print:
 
    ```bash

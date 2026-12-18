@@ -5,87 +5,81 @@ description: "Write, or bring up to date, this repository's verification skill: 
 
 # Dune verify-setup
 
-A helper that has to work out how to start and drive the app on every run is slow, and it proves the wrong thing when it guesses. This skill writes that knowledge down once, as a **verification skill** saved in the repository, and keeps it honest. Dune's helpers read it before driving anything, and because it's a normal project skill, so does any Copilot or Claude chat in the repository.
+Write down once how to start and drive the app, as a **verification skill** in the repository. Dune's helpers read it before driving anything, and so does any Copilot or Claude chat there. The next agent reads it cold, mid-task, having never seen the app. Say your mode in your first line: **create** when there's no verification skill, **refresh** when there is.
 
 ## Where it goes
 
-`<skills>/verify-<app>/`, where `<app>` is the app's short name and `<skills>` is the repository's project skill folder:
-
-- the one the repository already uses, if it has `.github/skills/`, `.claude/skills/` or `.agents/skills/`;
-- otherwise `.github/skills/` on Copilot and `.claude/skills/` in Claude Code. The Copilot CLI reads all three; VS Code's Copilot reads `.github/skills/`.
+`<skills>/verify-<app>/`, where `<skills>` is the folder the repository already uses (`.github/skills/`, `.claude/skills/` or `.agents/skills/`), else `.github/skills/` on Copilot and `.claude/skills/` in Claude Code.
 
 ```text
 <skills>/verify-<app>/
-  SKILL.md             launch, doctor, drive, proof, cleanup, and the feature index
+  SKILL.md             launch, doctor, drive, proof, cleanup, feature index
   features/<name>.md   one per user-facing feature
   scripts/             the helpers it names, executable
 ```
 
-It's part of the repository and gets committed, like tests. Adding or changing it goes through a merge request like any other change: ask first, unless the user said punch it. [example/](example/SKILL.example.md) is a complete small one: copy its shape, not its values.
-
-Say in your first line which mode you're in: **create** when there's no verification skill, **refresh** when there is. You write it for the next agent, not for a person: it is read cold, in the middle of a task, by an agent that has never seen the app.
+It's committed like tests, through a merge request: ask first, unless the user said punch it. [example/](example/SKILL.example.md) is a complete small one: copy its shape, not its values.
 
 ## Create
 
 ### 1. Read the repository, not the user
 
-Answer these from the code. Ask the user only what you can't observe, such as a test account, and never write a secret into the skill: name the environment variable that holds it.
+Answer from the code. Ask only what you can't observe, such as a test account. Never write a secret into the skill: name the environment variable.
 
-- **Surface:** what does a user actually touch? A web app, an API, a CLI, a library, a worker that reads a queue? Pick the main one and note the others.
-- **Run:** how does it start locally? Prefer the repository's own command (package scripts, Makefile, README, docker compose). Note ports, environment variables, seed data and login.
-- **Drive:** how can an agent use it? The repository's own end-to-end tests and scripts first. Then a generic way: a browser through Playwright for a web app, `curl` for an API, a shell for a CLI, a short script for a library.
-- **Proof:** what evidence can be captured? Screenshots, accessibility snapshots, response bodies, command output and exit codes, rows in a database, files written, logs.
-- **Isolation:** can two copies run side by side (ports, data folders)? Dune gives each run in a batch its own port. If the app can't take one, say so in the skill: refusing to drive a shared instance beats corrupting someone's data.
+- **Surface:** what a user touches (web, API, CLI, library, worker). Pick the main one, note the rest.
+- **Run:** the repository's own start command (scripts, Makefile, README, compose), ports, environment, seed data, login.
+- **Drive:** its own end-to-end tests and scripts first, then Playwright for web, `curl` for an API, a shell for a CLI, a short script for a library.
+- **Proof:** screenshots, accessibility snapshots, response bodies, output and exit codes, rows, files, logs.
+- **Isolation:** can two copies run side by side? Dune gives each run its own port. If the app can't take one, say so: refusing to drive a shared instance beats corrupting someone's data.
 
-If the base doesn't build or start as it is, fix that first or report exactly what's broken. A skill written against a broken base teaches the wrong steps. When something irrelevant blocks startup (a sample config, an empty static folder), the skill may create it, marked as verification scaffolding, and remove it at cleanup.
+If the base doesn't build or start, fix that first or report exactly what's broken. Something irrelevant blocking startup (a sample config, an empty static folder) may be created, marked as verification scaffolding, and removed at cleanup.
 
 ### 2. Write `SKILL.md`
 
-Frontmatter first, or no host will load it: `name: verify-<app>` and a `description` that names the app, its surfaces, and when to read it. Then these sections, each from what step 1 found, with no placeholders left:
+Frontmatter `name: verify-<app>` and a `description` naming the app, its surfaces and when to read it. Then these sections, from step 1, no placeholders:
 
-- **Launch:** the exact command that starts the app for verification from an empty data folder, with migrations and seed data, on a given port. How to tell it's ready: a log line or a health URL. Ready means usable, not just that a process answers: a database can pass its health check while its seed scripts still run. For a short-lived CLI, launch means build or install once, then a fresh shell per drive.
-- **Doctor:** one read-only check that answers "is this instance worth driving?": the process is up, it's this checkout's build, the port is ours, login works.
-- **Drive:** the general way to use the app, with real selectors, routes and commands from this repository, not examples. Prefer stable handles (roles and names, test ids, route paths, command names) over positions on screen.
-- **Proof:** what to capture and where it goes, under `/tmp/dune-proof/<run>/`. Use the real user path, not a test-only endpoint or an internal setter. Capture the action and the state it leads to, not just the final screen. Check side effects (rows, files, messages sent) as well as what's visible. Mocks only where production already isolates the outside system. A "dry run" or test mode gets checked for what it really skips, by watching files, the network and git, not trusted by its name.
-- **Cleanup:** how to stop what the helper started. Stop what you started, by the process id you recorded, never by process name. Proof survives cleanup.
-- **Features:** one line per feature file, linked.
+- **Launch:** the exact command, from an empty data folder with migrations and seed, on a given port. How to tell it's ready: a log line or health URL. Ready means usable, not just answering (a database can pass its health check while seed scripts still run). A short-lived CLI: build or install once, fresh shell per drive.
+- **Doctor:** one read-only check that this instance is worth driving: process up, this checkout's build, our port, login works.
+- **Drive:** the real selectors, routes and commands, preferring stable handles (roles and names, test ids, routes, command names) over positions.
+- **Proof:** what to capture, under `/tmp/dune-proof/<run>/`. Use the real user path, never a test-only endpoint. Capture the action and the state it leads to, and side effects (rows, files, messages). Mock only what production already isolates. Check what a "dry run" mode really skips by watching files, network and git.
+- **Cleanup:** stop what you started by the process id you recorded, never by name. Proof survives.
+- **Features:** one linked line per feature file.
 
 ### 3. Ship the helpers it names
 
-Anything fiddly gets a script in `scripts/`: start, doctor, stop, log in, reset the data. Each one is executable, takes its inputs as arguments (the port first), says what went wrong when it fails, and is shown in `SKILL.md` with exactly how to call it. A helper the reader has to reverse-engineer is not a helper. Name a script only once it exists.
+Anything fiddly (start, doctor, stop, log in, reset) gets an executable script in `scripts/` that takes the port first, says what went wrong, and is shown in `SKILL.md` with how to call it. Name a script only once it exists.
 
 ### 4. Seed the feature map
 
-One file in `features/` per user-facing feature: start with the 3 to 5 that matter most, found from routes, commands, menus or the docs. Each file has a title, one paragraph saying what the feature does for a user, then four sections in this order:
+One file per user-facing feature, starting with the 3 to 5 that matter most (from routes, commands, menus, docs). Each has a title, one paragraph on what it does for a user, then in order:
 
-1. **Sub-features:** a short id and one line for each behaviour.
+1. **Sub-features:** a short id and one line each.
 2. **How to get to it:** every way a user reaches it.
-3. **Driving it:** the preconditions, then each user action paired with the exact command and what you should see.
-4. **Gotchas:** traps that waste a run or make it prove the wrong thing.
+3. **Driving it:** preconditions, then each action paired with the exact command and what you should see.
+4. **Gotchas:** traps that waste a run or prove the wrong thing.
 
-A journey that needs data the seed doesn't have reports a failure and notes why under Gotchas. Never weaken a journey to make it pass. The map is the record of what verification covers: a proof that drives one convenient way in is incomplete when the map lists others.
+A journey needing data the seed lacks reports a failure and notes why in Gotchas. Never weaken a journey to pass. The map is the record of what verification covers: a proof that drives one convenient way in is incomplete when the map lists others.
 
-### 5. Prove it before handing it over
+### 5. Prove it
 
-Follow it end to end once: launch, doctor, drive one feature, capture proof, clean up. Then check the proof is still where the skill says. Fix whatever failed, and run cleanup after every failed try too, so nothing is left running on a port. A skill that was never run is a draft, not a deliverable.
-
-If you proved it somewhere that stands in for the real target (a local stack instead of the shared test environment, a container instead of a fresh machine), list in the skill every step the stand-in did for you that the real target won't. Those steps stay unproven until a run on the real target covers them.
+Follow it end to end once: launch, doctor, drive one feature, capture proof, clean up, and check the proof is where the skill says. Fix what failed and run cleanup after every failed try. A skill never run is a draft. If you proved it on a stand-in (local stack for the shared test environment, container for a fresh machine), list every step the stand-in did that the real target won't: those stay unproven.
 
 ## Refresh
 
-The app changes, and the skill drifts with it. Run this when a helper hit a step that no longer works, after a big change, or when the user asks. Edit only the verification skill's own folder, never the app's code.
+Run when a helper hit a step that no longer works, after a big change, or when asked. Edit only the verification skill's folder, never the app.
 
-1. **Index.** Every feature file is listed in `SKILL.md`, and every listed file exists. Fix missing, extra, duplicate and dead entries.
-2. **Read the source, per feature.** Spawn one `dune:agent` as an explainer (the explainers line in `~/.dune/models.md`) per feature file, with the job **explain**: how the feature works in the code now, where the file is wrong (with file paths), and one recipe to check it live. Spawn them in one message, in the background. They never drive the app and never edit. Without a subagent tool, read them yourself, one after another.
-3. **Look for new features.** Read the commits since the skill last changed (`git log <skill's last commit>..HEAD`) for user-facing surfaces the map doesn't have: a new route, command, screen or endpoint. Name a source file before you call one missing.
-4. **Drive every feature live, yourself.** Follow the skill's own launch: one instance driven feature by feature for a server or a UI, a fresh shell per drive for a CLI. Hold three rules the whole time, whatever fails:
-   - **Health first.** Run doctor before the first drive, and again after any failed or surprising drive. When doctor can't see the problem (a stuck screen on a healthy process), reset to a known state or relaunch rather than hope.
-   - **Proof survives.** Proof captured so far is still where the skill says after every cleanup. Check it; don't assume it.
-   - **Nothing left behind.** What a drive started stops when the drive ends, failed or not.
-   A feature you can't reach counts as unreachable only with the exact thing missing (a login, a licence, an outside service) and what you tried. If the map doesn't mention that need, the map is wrong.
-5. **Sort what you found.** A wrong or missing description is drift: fix the file. A working feature the skill can't drive is a gap: fix the skill or its scripts, then drive it again before you call it fixed. A feature that's broken is a bug in the app: report it to the user, and keep it out of the skill.
-6. **Ship or stop.** Report one of: **clean** (every feature covered, nothing to change), **changed** (the fixes, as one merge request), or **blocked** (what stopped you, exactly).
+1. **Index.** Every feature file is listed, every listed file exists. Fix missing, extra, duplicate and dead entries.
+2. **Read the source, per feature.** One `dune:dune-agent` per feature file as an explainer (the explainers line in `~/.dune/models.md`), job **explain**: how it works in the code now, where the file is wrong (with paths), and one recipe to check it live. One message, in the background; they never drive or edit. Without a subagent tool, read them yourself.
+3. **New features.** Read `git log <skill's last commit>..HEAD` for new routes, commands, screens or endpoints the map lacks. Name a source file before you call one missing.
+4. **Drive every feature live, yourself,** by the skill's own launch. Throughout:
+   - **Health first.** Doctor before the first drive and after any failed or surprising one. If doctor can't see the problem, reset or relaunch.
+   - **Proof survives.** Check it's where the skill says after every cleanup.
+   - **Nothing left behind.** What a drive started stops when it ends, failed or not.
+
+   A feature is unreachable only with the exact thing missing (login, licence, outside service) and what you tried. If the map doesn't mention that need, the map is wrong.
+5. **Sort.** Wrong or missing description: drift, fix the file. Working feature the skill can't drive: a gap, fix the skill or scripts and drive again. Broken feature: an app bug, report it and keep it out of the skill.
+6. **Report one:** **clean**, **changed** (the fixes, one merge request) or **blocked** (exactly what stopped you).
 
 ## Report
 
-The mode, the skill's path, the features covered, the one feature driven end to end and the proof it left, any stand-in steps still unproven, and anything the user must supply, such as a test account.
+The mode, the skill's path, features covered, the feature driven end to end and its proof, stand-in steps still unproven, and anything the user must supply.

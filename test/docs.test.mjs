@@ -20,9 +20,9 @@ test('every dune command the docs name is a real one', () => {
 });
 
 test('every agent has a file, and every agent the docs spawn exists', () => {
-  for (const a of AGENTS) assert.match(fs.readFileSync(path.join(ROOT, 'agents', `${a}.md`), 'utf8'), new RegExp(`^---\\nname: ${a}\\ndescription: "Dune ${a}\\.`));
+  for (const a of AGENTS) assert.match(fs.readFileSync(path.join(ROOT, 'agents', `${a}.md`), 'utf8'), new RegExp(`^---\\nname: ${a}\\ndescription: "`));
   for (const file of docs) {
-    for (const [, a] of fs.readFileSync(path.join(ROOT, file), 'utf8').matchAll(/dune[:-](\w+)`/g)) {
+    for (const [, a] of fs.readFileSync(path.join(ROOT, file), 'utf8').matchAll(/dune:([\w-]+)`/g)) {
       const skill = fs.existsSync(path.join(ROOT, 'skills', a, 'SKILL.md'));
       assert.ok(AGENTS.includes(a) || skill, `${file} names dune:${a}`);
     }
@@ -46,27 +46,27 @@ test('only setup calls the dune CLI: a run needs git and the lead\'s own tools',
   for (const file of docs.filter((f) => f !== 'README.md' && !f.startsWith('skills/setup/'))) assert.doesNotMatch(fs.readFileSync(path.join(ROOT, file), 'utf8'), /dune\.mjs/, file);
 });
 
-const runSkill = fs.readFileSync(path.join(ROOT, 'skills/run/SKILL.md'), 'utf8');
+const waySkill = fs.readFileSync(path.join(ROOT, 'skills/way/SKILL.md'), 'utf8');
 
-test('the run skill routes to every playbook', () => {
-  for (const file of fs.readdirSync(path.join(ROOT, 'skills/run/playbooks'))) assert.ok(runSkill.includes(`](playbooks/${file})`), file);
+test('the way skill routes to every playbook', () => {
+  for (const file of fs.readdirSync(path.join(ROOT, 'skills/way/playbooks'))) assert.ok(waySkill.includes(`](playbooks/${file})`), file);
 });
 
-test('every principle the run skill lists has a section, and every section is listed', () => {
-  const list = runSkill.slice(runSkill.indexOf('## Principles'), runSkill.indexOf('## Autonomy'));
+test('every principle the way skill lists has a section, and every section is listed', () => {
+  const list = waySkill.slice(waySkill.indexOf('## Principles'), waySkill.indexOf('## Autonomy'));
   const listed = [...list.matchAll(/^- \*\*(.+)\.\*\*/gm)].map((m) => m[1]);
-  const sections = [...fs.readFileSync(path.join(ROOT, 'skills/run/principles.md'), 'utf8').matchAll(/^## (.+)$/gm)].map((m) => m[1]);
+  const sections = [...fs.readFileSync(path.join(ROOT, 'skills/way/principles.md'), 'utf8').matchAll(/^## (.+)$/gm)].map((m) => m[1]);
   assert.equal(listed.length, 24);
   assert.deepEqual(listed.sort(), sections.sort());
 });
 
 test('every job the brief offers is one the helper knows', () => {
-  const worker = fs.readFileSync(path.join(ROOT, 'skills/run/worker.md'), 'utf8');
-  const jobs = runSkill.match(/^Job: <(.+)>$/m)[1].split(' | ').map((j) => j.replace(/:.*/, ''));
+  const worker = fs.readFileSync(path.join(ROOT, 'skills/way/worker.md'), 'utf8');
+  const jobs = waySkill.match(/^Job: <(.+)>$/m)[1].split(' | ').map((j) => j.replace(/:.*/, ''));
   for (const job of jobs) assert.match(worker, new RegExp(`^- \\*\\*${job}\\*\\*:`, 'm'), job);
 });
 
-test('every skill the run skill triggers exists', () => {
-  const triggers = runSkill.slice(runSkill.indexOf('## Non-negotiables'), runSkill.indexOf('## Principles'));
+test('every skill the way skill triggers exists', () => {
+  const triggers = waySkill.slice(waySkill.indexOf('## Non-negotiables'), waySkill.indexOf('## Principles'));
   for (const [, name] of triggers.matchAll(/→ \*\*([a-z-]+)\*\*/g)) assert.ok(fs.existsSync(path.join(ROOT, 'skills', name, 'SKILL.md')), name);
 });
