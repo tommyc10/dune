@@ -45,4 +45,4 @@ Hunters don't judge their own. Run each claimed bug's repro yourself, or give a 
 2. Suspicions, one line each, and why they didn't count.
 3. Coverage: each slice, and how much of it was hunted. A slice nobody finished is a gap, never "no bugs".
 
-Then offer to turn them into tickets through [intake](../run/playbooks/intake.md), each of which then runs through [bug-fix](../run/playbooks/bug-fix.md). Filing tickets is outward: ask first unless the user said punch it.
+Then offer to turn them into tickets through [intake](../way/playbooks/intake.md), each of which then runs through [bug-fix](../way/playbooks/bug-fix.md). Filing tickets is outward: ask first unless the user said punch it.

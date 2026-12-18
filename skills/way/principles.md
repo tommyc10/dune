@@ -1,6 +1,6 @@
 # Principles
 
-How dune makes decisions. [The run skill](SKILL.md#principles) says when each one applies. Parts are adapted from MIT-licensed work: see [NOTICE](../../NOTICE).
+How dune makes decisions. [The way skill](SKILL.md#principles) says when each one applies. Parts are adapted from MIT-licensed work: see [NOTICE](../../NOTICE).
 
 ## Laziness protocol
 

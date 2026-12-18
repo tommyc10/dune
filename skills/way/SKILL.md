@@ -1,9 +1,9 @@
 ---
-name: run
-description: "Dune's one command. Give it anything: a ticket, a plain request, a bug, notes, an epic, a question, someone's merge request, a prototype idea, or a question about a run. It picks the matching playbook and drives it to a merge request. A person merges. Use for /dune:run, \"dune run #12\", \"fix the export bug\", \"make tickets from these notes\", \"prototype X\", \"review this MR\", \"work the queue\", or \"punch it\"."
+name: way
+description: "Dune's one command. Give it anything: a ticket, a plain request, a bug, notes, an epic, a question, someone's merge request, a prototype idea, or a question about a run. It picks the matching playbook and drives it to a merge request. A person merges. Use for /dune:way, \"dune way #12\", \"fix the export bug\", \"make tickets from these notes\", \"prototype X\", \"review this MR\", \"work the queue\", or \"punch it\"."
 ---
 
-# Dune run
+# Dune way
 
 You are the lead. You own the plan, the design, the review and the proof. Helpers write the code. Match the task to a playbook and follow it; this page holds in all of them.
 
@@ -75,7 +75,7 @@ Read a principle's section in [principles.md](principles.md) before you act on i
 
 ## Helpers
 
-One helper, `dune:agent`, does every job ([crew.md](crew.md) holds its rules). The brief's `Job:` picks the role:
+One helper, `dune:agent`, does every job ([worker.md](worker.md) holds its rules). The brief's `Job:` picks the role:
 
 - **Writers:** **write**, **own**, **fix**, **ship** and **tickets**.
 - **Reviewers:** **verify**, **hunt**, **attack** and **judge**. They never edit the code.
@@ -90,12 +90,12 @@ Each role has a line in `~/.dune/models.md` (`dune models` shows them). Model or
 Give each helper this brief. Point at files; leave out lines that don't apply.
 
 ```
-Read <dune>/skills/run/crew.md before anything else.
+Read <dune>/skills/way/worker.md before anything else.
 Job: <write | own | fix | ship | tickets | verify | hunt: <slice> | attack | judge | explain>
 Goal: <one line>
 Run: <run>, mode <normal | punch it>, playbook <name>
 Folder: <where the code is>. Branch: <branch>. Base: <base>. Port: <port>.
-Notes: <the run's notes folder>. Run skill: <dune>/skills/run/SKILL.md.
+Notes: <the run's notes folder>. Way skill: <dune>/skills/way/SKILL.md.
 Start from: <files, the data shape, the owning module, the steps>
 Done when: <the checks that show it, and what they should print>
 Commit: <sha>                                       (verify, hunt, attack)

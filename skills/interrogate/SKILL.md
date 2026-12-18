@@ -6,7 +6,7 @@ description: "Have helpers on different models try to break a change or a design
 # Dune interrogate
 
 1. **Frame.** The scope is what the user named, or the branch's diff from its base, uncommitted changes included. Say what the change is meant to do, from the ticket, the commits and the user's words. Ask if that isn't clear.
-2. **Send them out.** Two helpers on different models, in one message and in the background: two `dune:agent` helpers, one writer and one reviewer, as the run skill's Helpers section picks them from `~/.dune/models.md` (different models when you can), both with the job **attack**. Each gets its own detached worktree of the same commit, the scope, what it's meant to do, and this:
+2. **Send them out.** Two helpers on different models, in one message and in the background: two `dune:agent` helpers, one writer and one reviewer, as the way skill's Helpers section picks them from `~/.dune/models.md` (different models when you can), both with the job **attack**. Each gets its own detached worktree of the same commit, the scope, what it's meant to do, and this:
 
    > Break this change. Prove each finding by running the real code: a failing test, a script, or output that shows the wrong behaviour. For a design, run a prototype or probe the code as it is today. Report a title, the exact command, what it printed, and what it should have printed. Leave out anything you didn't run, including style, naming and "might be a problem later". Finding nothing is a fine result.
 

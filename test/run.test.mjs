@@ -1,15 +1,15 @@
-// A run is plain git, so the commands the run skill gives are the product. These tests read them out of
-// skills/run/, fill in the names, and run them on a throwaway repo with a bare origin.
+// A run is plain git, so the commands the way skill gives are the product. These tests read them out of
+// skills/way/, fill in the names, and run them on a throwaway repo with a bare origin.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { ROOT, makeRepo, sh, tmp, tryRun, write } from './helpers.mjs';
 
-const skill = ['SKILL.md', 'playbooks/open-an-mr.md'].map((f) => fs.readFileSync(path.join(ROOT, 'skills/run', f), 'utf8')).join('\n');
+const skill = ['SKILL.md', 'playbooks/open-an-mr.md'].map((f) => fs.readFileSync(path.join(ROOT, 'skills/way', f), 'utf8')).join('\n');
 const command = (start) => {
   const line = skill.split('\n').find((l) => l.trim().startsWith(start));
-  assert.ok(line, `the run skill gives a "${start}" command`);
+  assert.ok(line, `the way skill gives a "${start}" command`);
   return line.trim().replace(/\s+#.*$/, '');
 };
 const fill = (cmd, { run, home }) => cmd.replaceAll('~/.dune', home).replaceAll('<repo>', 'repo').replaceAll('<run>', run).replaceAll('<base>', 'main').replaceAll('<branch>', `dune/${run}`);

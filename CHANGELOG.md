@@ -7,8 +7,8 @@ Choose the helper's model per role, on Claude Code and Copilot, from one small f
 - **`~/.dune/models.md`.** One line per role: `writers: sonnet`, `reviewers: opus @ high`. Roles are writers (write, own, fix, ship, tickets), reviewers (verify, hunt, attack, judge) and explainers (explain). Claude Code defaults: writers sonnet, reviewers opus, explainers opus; `session` leaves the model to the session. A model you name in chat, or your repository's agent instructions name, still wins.
 - **Copilot.** Lines under `## copilot` take any Copilot model id. `dune models --copilot writers=claude-opus-4.6 reviewers=gpt-5.5@high` writes a hidden agent file per line, `~/.copilot/agents/dune-<role>.agent.md`, with the model pinned, and the matching `subagents` entries in `~/.copilot/settings.json`. Only `dune-*` files and entries are touched. A role with no copilot line runs on the session's model.
 - **`dune models`** shows both sections and where each value came from; `role=default` removes a line. Doctor shows a models line per host and notes an agent file that is missing or out of date.
-- **Skills read it.** The run skill picks the model (Claude Code) or the `dune-<role>` agent (Copilot) per role; interrogate and arena use one writer and one reviewer; how and verify-setup use the explainers. Setup has a step to choose them.
-- **`skills/run/worker.md` is now `crew.md`**, after "a lead and its crew". The skills are trimmed to pstack's authoring bar, with the same rules: the helper rules are 20% shorter and `verify-setup` 27%.
+- **Skills read it.** The way skill picks the model (Claude Code) or the `dune-<role>` agent (Copilot) per role; interrogate and arena use one writer and one reviewer; how and verify-setup use the explainers. Setup has a step to choose them.
+- **`/dune:run` is now `/dune:way`**: the lead skill, folder `skills/way/`. The helper rules are `skills/way/worker.md`. The skills are trimmed to pstack's authoring bar, with the same rules: the helper rules are 20% shorter and `verify-setup` 27%.
 
 ## 0.14.0
 

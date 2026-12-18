@@ -102,13 +102,13 @@ opening a merge request ends the run. say "watch it" for **babysit**: conflicts,
 | the merge request opened, watched or cleaned up after | `open-an-mr`, `babysit`, `clean-up` |
 | to ask about a run, pause it or pick it up | `talk-to-a-run`, `pause-and-pickup` |
 
-nothing fits? **figure-it-out** designs a workflow first. behind all of them are [24 short principles](skills/run/principles.md), such as "fix root causes" and "subtract before you add".
+nothing fits? **figure-it-out** designs a workflow first. behind all of them are [24 short principles](skills/way/principles.md), such as "fix root causes" and "subtract before you add".
 
 <br>
 
 ## the helpers
 
-dune has one helper, `dune:agent`, and briefs it for each job ([`skills/run/crew.md`](skills/run/crew.md) holds its rules). you choose its model per role, from one file, `~/.dune/models.md`:
+dune has one helper, `dune:agent`, and briefs it for each job ([`skills/way/worker.md`](skills/way/worker.md) holds its rules). you choose its model per role, from one file, `~/.dune/models.md`:
 
 - **writers**: write, own, fix, ship, tickets
 - **reviewers**: verify, hunt, attack, judge. never the model that wrote the commit
@@ -133,7 +133,7 @@ the lead calls skills by name when their moment comes. each one also works on it
 
 | skill | when |
 |---|---|
-| `/dune:run` | the one command: picks the playbook and drives it |
+| `/dune:way` | the one command: picks the playbook and drives it |
 | `/dune:architect` | before anyone writes a change that crosses a function boundary: two shapes, pick one |
 | `/dune:arena` | several helpers do the same task, and the best parts win |
 | `/dune:interrogate` | two models try to break a change or a design. only what a run proves counts |
@@ -162,19 +162,19 @@ parts of the flow, the principles and the skills are adapted from MIT-licensed w
 
 ## one command
 
-`/dune:run` takes anything and picks the playbook. its first line says how it read your input, so a wrong guess costs one correction.
+`/dune:way` takes anything and picks the playbook. its first line says how it read your input, so a wrong guess costs one correction.
 
 ```text
-/dune:run #12                              a ticket: feature or bug-fix
-/dune:run the export ignores dates          bug-fix: reproduce, find the cause, fix, prove
-/dune:run <meeting notes>                   intake: tickets drafted, then each one runs
-/dune:run <epic link>                       plan-epic: ordered tickets, then each one runs
-/dune:run find bugs in the billing module   bounty: proven bugs, then a fix for each you want
-/dune:run why is search slow?               investigation: an answer with evidence, nothing ships
-/dune:run prototype offline sync            prototype: a demo and a journal of what production needs
-/dune:run review !341                       review-an-mr: someone else's merge request
-/dune:run where are we? is it pushed?       talk-to-a-run
-/dune:run work the queue, punch it          labelled tickets from trusted users, unattended
+/dune:way #12                              a ticket: feature or bug-fix
+/dune:way the export ignores dates          bug-fix: reproduce, find the cause, fix, prove
+/dune:way <meeting notes>                   intake: tickets drafted, then each one runs
+/dune:way <epic link>                       plan-epic: ordered tickets, then each one runs
+/dune:way find bugs in the billing module   bounty: proven bugs, then a fix for each you want
+/dune:way why is search slow?               investigation: an answer with evidence, nothing ships
+/dune:way prototype offline sync            prototype: a demo and a journal of what production needs
+/dune:way review !341                       review-an-mr: someone else's merge request
+/dune:way where are we? is it pushed?       talk-to-a-run
+/dune:way work the queue, punch it          labelled tickets from trusted users, unattended
 ```
 
 you rarely need the slash: "fix the export bug" or "make tickets from these notes" in plain words routes the same way.
@@ -190,7 +190,7 @@ you rarely need the slash: "fix the export bug" or "make tickets from these note
   - it never merges, approves or sets auto-merge. it turns auto-merge off if it finds it on.
   - it watches each merge request until it's ready to merge or waiting on a person.
 
-every session also gets five short rules: recommend and carry on, send bugs and features through `/dune:run` however small, prove it on the real thing, ask before anything outward, and say exactly where work stands.
+every session also gets five short rules: recommend and carry on, send bugs and features through `/dune:way` however small, prove it on the real thing, ask before anything outward, and say exactly where work stands.
 
 <br>
 
@@ -238,4 +238,4 @@ only `/dune:setup` uses it. you never need to type these, and a run never calls 
 npm test
 ```
 
-the tests run the git commands the run skill gives on throwaway repos with a bare origin, check setup on both hosts, and check that the skills and agent files only name commands, agents, playbooks, principles and files that exist.
+the tests run the git commands the way skill gives on throwaway repos with a bare origin, check setup on both hosts, and check that the skills and agent files only name commands, agents, playbooks, principles and files that exist.
