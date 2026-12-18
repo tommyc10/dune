@@ -25,7 +25,7 @@ Outside a run, hunt in a worktree so nothing touches the user's checkout: `git w
 
 ## 2. Hunt
 
-Spawn one `dune:agent` per slice, on a different model from the one that wrote the code (`opus` when `sonnet` wrote it), with the job **hunt**, its slice, the SHA, and the run's port. Spawn them all in one message, in the background. Without a subagent tool, hunt the slices yourself, one after another.
+Spawn one `dune:agent` per slice, on the reviewers line in `~/.dune/models.md`, and a different one from the model that wrote the code, with the job **hunt**, its slice, the SHA, and the run's port. Spawn them all in one message, in the background. Without a subagent tool, hunt the slices yourself, one after another.
 
 Each hunter, for each bug it claims:
 

@@ -20,7 +20,7 @@ Log the forks you chose, each finished piece with its check, each revert and wha
 Before you hand back:
 
 1. Walk the log against what you really did. Every row is real, every piece of evidence opens and shows what the row says, and no big decision is missing.
-2. Give one `dune:agent` the job **attack** on the log and the diff, on a different model from the one that wrote the commit (`opus` when `sonnet` wrote it): claims with weak evidence, checks that were skipped, choices that look risky now.
+2. Give one `dune:agent` the job **attack** on the log and the diff, on the reviewers line in `~/.dune/models.md`, never the one that wrote the commit: claims with weak evidence, checks that were skipped, choices that look risky now.
 
 Keep the log out of the repository, unless a reviewer needs it to trust the change.
 

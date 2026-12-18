@@ -108,7 +108,24 @@ nothing fits? **figure-it-out** designs a workflow first. behind all of them are
 
 ## the helpers
 
-dune has one helper, `dune:agent`, and briefs it for each job ([`skills/run/worker.md`](skills/run/worker.md) holds its rules). the lead picks the model per job: writing jobs (**write**, **own**, **fix**, **ship**, **tickets**) on sonnet, checking jobs (**verify**, **hunt**, **attack**, **judge**, **explain**) on opus and never on the model that wrote the commit. a model you name, or your repository's own agent instructions name, wins. on copilot the helper runs on the session's model.
+dune has one helper, `dune:agent`, and briefs it for each job ([`skills/run/worker.md`](skills/run/worker.md) holds its rules). you choose its model per role, from one file, `~/.dune/models.md`:
+
+- **writers**: write, own, fix, ship, tickets
+- **reviewers**: verify, hunt, attack, judge. never the model that wrote the commit
+- **explainers**: explain
+
+one line per role, with an optional effort. lines at the top are for claude code; lines under `## copilot` are for github copilot:
+
+```text
+writers: sonnet
+reviewers: opus @ high
+
+## copilot
+writers: claude-opus-4.6
+reviewers: gpt-5.5 @ high
+```
+
+on claude code the models are opus, sonnet, haiku, fable, or session (the session's own); the defaults are writers sonnet, reviewers opus, explainers opus. on copilot a model is any id from copilot's model picker, or session; a role with no line runs on the session's model. `dune models --copilot` writes a hidden agent file for each copilot line, `~/.copilot/agents/dune-<role>.agent.md`, with the model pinned, plus the matching entries in `~/.copilot/settings.json`. it touches only files and entries named `dune-*`. a model you name in chat, or your repository's own agent instructions name, wins over the file.
 
 ## the skills
 
@@ -199,6 +216,7 @@ only `/dune:setup` uses it. you never need to type these, and a run never calls 
 |---|---|
 | `dune doctor` | checks this machine and repository |
 | `dune permissions` | what to allow so runs don't prompt |
+| `dune models` | shows or sets the helper model per role. `--copilot` sets copilot's and writes its agent files |
 
 <br>
 
@@ -206,8 +224,10 @@ only `/dune:setup` uses it. you never need to type these, and a run never calls 
 
 ```text
 ~/.dune/
+  models.md                   which model each helper role runs on, for claude code and copilot
   notes/<repo>/<run>/         handoff.md, and whatever the playbook keeps
   worktrees/<repo>/<run>/     one git worktree per run, when several go at once
+~/.copilot/agents/dune-*.agent.md   copilot only: one hidden agent file per role in models.md's copilot section
 ```
 
 <br>

@@ -1,12 +1,21 @@
 # Changelog
 
+## 0.15.0
+
+Choose the helper's model per role, on Claude Code and Copilot, from one small file.
+
+- **`~/.dune/models.md`.** One line per role: `writers: sonnet`, `reviewers: opus @ high`. Roles are writers (write, own, fix, ship, tickets), reviewers (verify, hunt, attack, judge) and explainers (explain). Claude Code defaults: writers sonnet, reviewers opus, explainers opus; `session` leaves the model to the session. A model you name in chat, or your repository's agent instructions name, still wins.
+- **Copilot.** Lines under `## copilot` take any Copilot model id. `dune models --copilot writers=claude-opus-4.6 reviewers=gpt-5.5@high` writes a hidden agent file per line, `~/.copilot/agents/dune-<role>.agent.md`, with the model pinned, and the matching `subagents` entries in `~/.copilot/settings.json`. Only `dune-*` files and entries are touched. A role with no copilot line runs on the session's model.
+- **`dune models`** shows both sections and where each value came from; `role=default` removes a line. Doctor shows a models line per host and notes an agent file that is missing or out of date.
+- **Skills read it.** The run skill picks the model (Claude Code) or the `dune-<role>` agent (Copilot) per role; interrogate and arena use one writer and one reviewer; how and verify-setup use the explainers. Setup has a step to choose them.
+
 ## 0.14.0
 
 Dune has one helper, and the lead picks its model for each job.
 
 - **One helper, `dune:agent`.** The verifier agent is gone. Verify, hunt, attack, judge and explain are jobs in the brief for the same helper, and `skills/run/worker.md` holds its rules.
 - **The model is chosen per job, in the run skill.** Writing jobs run on sonnet, checking jobs on opus and never on the model that wrote the commit. A model you name, or your repository's agent instructions name, wins. On Copilot the helper runs on the session's model.
-- **Removed:** `dune models`, the presets, `models.json`, the generated agent files and the Copilot model setup.
+- **Removed:** `dune models`, the presets, `models.json`, the generated agent files and the Copilot model setup. (0.15.0 brings back `dune models` in a simpler form.)
 - **Before you update:** delete `~/.dune/models.json`. On Copilot, also delete `~/.copilot/agents/dune-*.agent.md` and dune's entries under `subagents` in `~/.copilot/settings.json`.
 
 ## 0.13.1
