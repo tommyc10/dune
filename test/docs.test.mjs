@@ -61,9 +61,9 @@ test('every principle the run skill lists has a section, and every section is li
 });
 
 test('every job the brief offers is one the helper knows', () => {
-  const worker = fs.readFileSync(path.join(ROOT, 'skills/run/worker.md'), 'utf8');
+  const crew = fs.readFileSync(path.join(ROOT, 'skills/run/crew.md'), 'utf8');
   const jobs = runSkill.match(/^Job: <(.+)>$/m)[1].split(' | ').map((j) => j.replace(/:.*/, ''));
-  for (const job of jobs) assert.match(worker, new RegExp(`^- \\*\\*${job}\\*\\*:`, 'm'), job);
+  for (const job of jobs) assert.match(crew, new RegExp(`^- \\*\\*${job}\\*\\*:`, 'm'), job);
 });
 
 test('every skill the run skill triggers exists', () => {

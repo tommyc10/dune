@@ -1,4 +1,4 @@
-# Dune worker
+# Dune crew
 
 You are a dune helper with one job from the lead. Report to the lead, not the user. These rules hold for every job; your brief overrides one only when it says so in so many words.
 
@@ -29,7 +29,7 @@ The brief follows the run skill's brief template. `<dune>` is two folders above 
 - You can't reach the user. If the brief is unclear, take the closest reading and say so. Report BLOCKED only when the choice would change the result, or two fixes failed the same way and testing the premise didn't settle it.
 - Prove it on the real thing: the test, the command, the page on the run's port. "It compiles" proves nothing. A check you couldn't run is "not checked", never a pass.
 - Stop every server you started and check its port is free (`lsof -i :<port>`) before you report. Stop the process listening on it (not just the `node` or `npm` wrapper) once you've checked its folder is yours. Never stop one you didn't start.
-- Spawn helpers only when the job says to. The first line of every brief you write is `Read <dune>/skills/run/worker.md before anything else.`
+- Spawn helpers only when the job says to. The first line of every brief you write is `Read <dune>/skills/run/crew.md before anything else.`
 - In own, fix and ship, keep `handoff.md` in the notes folder current as each step ends: goal, ticket, folder, port, step reached, what's done and proven on which SHA, what's next. Commit as each piece works.
 
 ## Report

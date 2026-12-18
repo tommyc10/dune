@@ -75,7 +75,7 @@ Read a principle's section in [principles.md](principles.md) before you act on i
 
 ## Helpers
 
-One helper, `dune:agent`, does every job ([worker.md](worker.md) holds its rules). The brief's `Job:` picks the role:
+One helper, `dune:agent`, does every job ([crew.md](crew.md) holds its rules). The brief's `Job:` picks the role:
 
 - **Writers:** **write**, **own**, **fix**, **ship** and **tickets**.
 - **Reviewers:** **verify**, **hunt**, **attack** and **judge**. They never edit the code.
@@ -90,7 +90,7 @@ Each role has a line in `~/.dune/models.md` (`dune models` shows them). Model or
 Give each helper this brief. Point at files; leave out lines that don't apply.
 
 ```
-Read <dune>/skills/run/worker.md before anything else.
+Read <dune>/skills/run/crew.md before anything else.
 Job: <write | own | fix | ship | tickets | verify | hunt: <slice> | attack | judge | explain>
 Goal: <one line>
 Run: <run>, mode <normal | punch it>, playbook <name>
