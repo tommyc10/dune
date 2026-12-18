@@ -24,7 +24,7 @@ Outside a run, hunt in a worktree so nothing touches the user's checkout: `git w
 
 ## 2. Hunt
 
-Spawn one `dune:agent` per slice on the reviewers line in `~/.dune/models.md` (a different model from the one that wrote the code), job **hunt**, with its slice, the SHA and the run's port. One message, in the background. Without a subagent tool, hunt the slices yourself, one after another.
+Spawn one `dune:dune-agent` per slice on the reviewers line in `~/.dune/models.md` (a different model from the one that wrote the code), job **hunt**, with its slice, the SHA and the run's port. One message, in the background. Without a subagent tool, hunt the slices yourself, one after another.
 
 Each hunter, for each bug it claims:
 
@@ -37,7 +37,7 @@ A hunter edits no code and reports how much of its slice it covered ("4 of 6 end
 
 ## 3. Re-prove
 
-Hunters don't judge their own. Run each claimed bug's repro yourself, or give a batch to one fresh `dune:agent` that didn't hunt. It counts only if it fails the way the hunter said. Merge duplicates: two repros with one cause are one bug. A repro that passes, or fails for another reason, becomes a suspicion.
+Hunters don't judge their own. Run each claimed bug's repro yourself, or give a batch to one fresh `dune:dune-agent` that didn't hunt. It counts only if it fails the way the hunter said. Merge duplicates: two repros with one cause are one bug. A repro that passes, or fails for another reason, becomes a suspicion.
 
 ## 4. Report
 

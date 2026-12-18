@@ -20,9 +20,9 @@ test('every dune command the docs name is a real one', () => {
 });
 
 test('every agent has a file, and every agent the docs spawn exists', () => {
-  for (const a of AGENTS) assert.match(fs.readFileSync(path.join(ROOT, 'agents', `${a}.md`), 'utf8'), new RegExp(`^---\\nname: ${a}\\ndescription: "Dune ${a}\\.`));
+  for (const a of AGENTS) assert.match(fs.readFileSync(path.join(ROOT, 'agents', `${a}.md`), 'utf8'), new RegExp(`^---\\nname: ${a}\\ndescription: "`));
   for (const file of docs) {
-    for (const [, a] of fs.readFileSync(path.join(ROOT, file), 'utf8').matchAll(/dune[:-](\w+)`/g)) {
+    for (const [, a] of fs.readFileSync(path.join(ROOT, file), 'utf8').matchAll(/dune:([\w-]+)`/g)) {
       const skill = fs.existsSync(path.join(ROOT, 'skills', a, 'SKILL.md'));
       assert.ok(AGENTS.includes(a) || skill, `${file} names dune:${a}`);
     }

@@ -7,7 +7,7 @@ description: "Prove one commit someone else wrote, with helpers that didn't writ
 
 A verdict says one commit does what its ticket claims, from someone who didn't write it: `PASS <sha>` or `CHANGES <sha>`. New behaviour needs a new verdict; a plain rebase keeps it (`git range-diff` shows no change).
 
-1. **Send one helper** (`dune:agent`, as a reviewer (the reviewers line in `~/.dune/models.md`), never the one that wrote the commit) with the job **verify**, the commit, the acceptance criteria and a port. It:
+1. **Send one helper** (`dune:dune-agent`, as a reviewer (the reviewers line in `~/.dune/models.md`), never the one that wrote the commit) with the job **verify**, the commit, the acceptance criteria and a port. It:
    - reruns the checks the way CI runs them;
    - uses the real thing from outside the code (browser, curl, shell), following the repository's `verify-<app>` skill when there is one;
    - reads the whole diff and what it touches, for tests weakened to pass, inputs nobody pictured and behaviour nobody asked for.

@@ -75,7 +75,7 @@ Read a principle's section in [principles.md](principles.md) before you act on i
 
 ## Helpers
 
-One helper, `dune:agent`, does every job ([worker.md](worker.md) holds its rules). The brief's `Job:` picks the role:
+One helper, `dune:dune-agent`, does every job ([worker.md](worker.md) holds its rules). The brief's `Job:` picks the role:
 
 - **Writers:** **write**, **own**, **fix**, **ship** and **tickets**.
 - **Reviewers:** **verify**, **hunt**, **attack** and **judge**. They never edit the code.
@@ -83,8 +83,8 @@ One helper, `dune:agent`, does every job ([worker.md](worker.md) holds its rules
 
 Each role has a line in `~/.dune/models.md` (`dune models` shows them). Model order: the user's, the repository's own agent instructions, the file. Where none of them decides it, never check a commit with the model that wrote it.
 
-- **Claude Code:** spawn it with the Agent tool, `subagent_type` `dune:agent`, in the background. Read the file's top section (no file or line means writers `sonnet`, reviewers `opus`, explainers `opus`) and pass the role's `model` on the Agent call, and `effort` when the line has one; `session` means leave `model` off.
-- **Copilot:** read the file's `## copilot` section. When `~/.copilot/agents/dune-<role>.agent.md` exists, spawn the agent `dune-<role>` for the job's role: its model is pinned in the file. Otherwise spawn the plain `dune` agent, which runs on the session's model.
+- **Claude Code:** spawn it with the Agent tool, `subagent_type` `dune:dune-agent`, in the background. Read the file's top section (no file or line means writers `sonnet`, reviewers `opus`, explainers `opus`) and pass the role's `model` on the Agent call, and `effort` when the line has one; `session` means leave `model` off.
+- **Copilot:** read the file's `## copilot` section. When `~/.copilot/agents/dune-<role>.agent.md` exists, spawn the agent `dune-<role>` for the job's role: its model is pinned in the file. Otherwise spawn the plain `dune-agent`, which runs on the session's model.
 - **No subagent tool:** do the job yourself and say so.
 
 Give each helper this brief. Point at files; leave out lines that don't apply.

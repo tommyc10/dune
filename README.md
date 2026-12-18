@@ -108,7 +108,7 @@ nothing fits? **figure-it-out** designs a workflow first. behind all of them are
 
 ## the helpers
 
-dune has one helper, `dune:agent`, and briefs it for each job ([`skills/way/worker.md`](skills/way/worker.md) holds its rules). you choose its model per role, from one file, `~/.dune/models.md`:
+dune has one helper, `dune:dune-agent`, and briefs it for each job ([`skills/way/worker.md`](skills/way/worker.md) holds its rules). you choose its model per role, from one file, `~/.dune/models.md`:
 
 - **writers**: write, own, fix, ship, tickets
 - **reviewers**: verify, hunt, attack, judge. never the model that wrote the commit

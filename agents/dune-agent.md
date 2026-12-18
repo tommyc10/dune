@@ -1,5 +1,5 @@
 ---
-name: agent
+name: dune-agent
 description: "Dune agent. The one helper the dune lead briefs for any job: write, own, fix, ship, tickets, verify, hunt, attack, judge or explain. Spawned by the dune lead with a brief; the lead chooses the model for each job."
 ---
 

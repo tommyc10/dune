@@ -69,7 +69,7 @@ Follow it end to end once: launch, doctor, drive one feature, capture proof, cle
 Run when a helper hit a step that no longer works, after a big change, or when asked. Edit only the verification skill's folder, never the app.
 
 1. **Index.** Every feature file is listed, every listed file exists. Fix missing, extra, duplicate and dead entries.
-2. **Read the source, per feature.** One `dune:agent` per feature file as an explainer (the explainers line in `~/.dune/models.md`), job **explain**: how it works in the code now, where the file is wrong (with paths), and one recipe to check it live. One message, in the background; they never drive or edit. Without a subagent tool, read them yourself.
+2. **Read the source, per feature.** One `dune:dune-agent` per feature file as an explainer (the explainers line in `~/.dune/models.md`), job **explain**: how it works in the code now, where the file is wrong (with paths), and one recipe to check it live. One message, in the background; they never drive or edit. Without a subagent tool, read them yourself.
 3. **New features.** Read `git log <skill's last commit>..HEAD` for new routes, commands, screens or endpoints the map lacks. Name a source file before you call one missing.
 4. **Drive every feature live, yourself,** by the skill's own launch. Throughout:
    - **Health first.** Doctor before the first drive and after any failed or surprising one. If doctor can't see the problem, reset or relaunch.
